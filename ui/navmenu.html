@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>导航菜单</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+  body {
+    padding: 8px;
+    font: 13px/1.4 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #1f2329; user-select: none;
+  }
+  .card {
+    background: #fff; border: 1px solid #eef0f3; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(29, 33, 41, .14), 0 2px 6px rgba(29, 33, 41, .06);
+    padding: 6px;
+  }
+  .item {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 10px;
+    border: 0; border-radius: 6px; background: transparent; color: inherit;
+    font: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+  }
+  .item:hover { background: #f2f3f5; }
+  .item:active { background: #e9ebef; }
+  .item:focus { outline: none; }
+  .item:focus-visible { background: #f2f3f5; }
+  .item svg {
+    width: 14px; height: 14px; flex: 0 0 14px; display: block; fill: none;
+    stroke: #86909c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .item:hover svg { stroke: #4e5969; }
+  .item.danger:hover { color: #d4380d; }
+  .item.danger:hover svg { stroke: #d4380d; }
+  .sep { height: 1px; margin: 4px 6px; background: #eef0f3; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <button class="item" data-act="back">
+      <svg viewBox="0 0 14 14"><polyline points="8.6,3 4,7 8.6,11"/></svg>
+      后退
+    </button>
+    <button class="item" data-act="forward">
+      <svg viewBox="0 0 14 14"><polyline points="5.4,3 10,7 5.4,11"/></svg>
+      前进
+    </button>
+    <button class="item" data-act="reload">
+      <svg viewBox="0 0 14 14">
+        <path d="M3.1 7.9A4.7 4.7 0 1 1 4.9 11"/>
+        <polyline points="3.5,4.6 3,8 6.4,7.8"/>
+      </svg>
+      刷新
+    </button>
+    <div class="sep"></div>
+    <button class="item danger" data-act="clear">
+      <svg viewBox="0 0 14 14">
+        <path d="M2.6 4.3h8.8"/>
+        <path d="M5.2 4.3V2.7h3.6v1.6"/>
+        <path d="M4.3 4.3l.45 7.2h4.5l.45-7.2"/>
+      </svg>
+      清理全部缓存
+    </button>
+  </div>
+
+<script>
+(() => {
+  const { invoke } = window.__TAURI__.core;
+
+  document.querySelectorAll('.item').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      invoke('nav_menu_action', { action: btn.dataset.act });
+    });
+  });
+
+  // 点卡片外的透明区域 / 按 Esc 都当作取消
+  document.body.addEventListener('click', () => invoke('nav_menu_action', { action: 'cancel' }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') invoke('nav_menu_action', { action: 'cancel' });
+  });
+})();
+</script>
+</body>
+</html>

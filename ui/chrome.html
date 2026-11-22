@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>OA 工具栏</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --line: #e5e6eb; --text: #1f2329; --muted: #86909c; --accent: #165dff;
+    --soft: #f2f3f5; --hover: #e9ebef;
+  }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    font: 13px/1.4 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: var(--text); background: #fff; user-select: none;
+    display: flex; flex-direction: column;
+  }
+  .bar {
+    flex: 0 0 40px; height: 40px; display: flex; align-items: center;
+    border-bottom: 1px solid var(--line); padding-left: 4px; overflow: hidden;
+  }
+  .nav {
+    width: 28px; height: 28px; flex: 0 0 28px; margin: 0 1px; padding: 0; border: 0;
+    border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav:hover { background: var(--hover); color: var(--text); }
+  .nav:disabled { opacity: .35; cursor: default; }
+  /* 主页按钮本身与其它按钮同尺寸；只是把房子图标画宽一点（17×14 画框） */
+  .nav.home svg { width: 17px; height: 14px; }
+  /* 下拉箭头：贴紧主页按钮，窄一点 */
+  .nav.more { width: 20px; flex: 0 0 20px; margin-left: -1px; }
+  .nav.more svg { width: 10px; height: 6px; }
+  .nav.more.open { background: var(--hover); color: var(--text); }
+  /* 导航图标统一 14×14 画框、统一线宽，避免不同字符字形的视觉大小不一致 */
+  .nav svg { width: 14px; height: 14px; display: block; fill: none;
+    stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sep { width: 1px; height: 18px; background: var(--line); margin: 0 5px; flex: 0 0 1px; }
+  .tabs {
+    flex: 0 1 auto; display: flex; align-items: center; gap: 4px; height: 40px;
+    padding: 0 4px; overflow-x: auto; overflow-y: hidden;
+  }
+  .tabs::-webkit-scrollbar { height: 0; }
+  .tab {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 6px; height: 28px;
+    max-width: 220px; padding: 0 6px 0 10px; border-radius: 6px; background: var(--soft);
+    cursor: pointer;
+  }
+  .tab.active { background: #e8f0ff; color: var(--accent); box-shadow: inset 0 0 0 1px #bed0ff; }
+  .tab .t { max-width: 168px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+  .x {
+    width: 16px; height: 16px; flex: 0 0 16px; border: 0; border-radius: 50%;
+    background: transparent; color: inherit; font-size: 12px; line-height: 1; cursor: pointer; opacity: .5;
+  }
+  .x:hover { background: rgba(0, 0, 0, .08); opacity: 1; }
+  .add {
+    flex: 0 0 auto; width: 26px; height: 26px; margin-left: 2px; border: 0; border-radius: 6px;
+    background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer;
+  }
+  .add:hover { background: var(--soft); color: var(--text); }
+  /* 空白区：按住拖动窗口，双击最大化/还原 */
+  .drag { flex: 1 1 auto; height: 100%; min-width: 40px; cursor: default; }
+  /* 操作反馈（清理缓存等），默认隐藏 */
+  .hint {
+    flex: 0 0 auto; font-size: 12px; color: var(--muted); padding: 0 8px;
+    max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    opacity: 0; transition: opacity .15s;
+  }
+  .hint.on { opacity: 1; color: #d4380d; }
+  .win {
+    display: flex; align-items: stretch; height: 100%; flex: 0 0 auto;
+  }
+  .wbtn {
+    width: 46px; height: 40px; border: 0; background: transparent; color: #4e5969;
+    font-size: 10px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .wbtn:hover { background: var(--hover); }
+  .wbtn.close:hover { background: #e81123; color: #fff; }
+  .wbtn svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1; }
+</style>
+</head>
+<body>
+  <div class="bar" id="bar">
+    <button class="nav home" data-act="home" title="回到主页">
+      <svg viewBox="0 0 17 14">
+        <polyline points="1.6,7.4 8.5,2.6 15.4,7.4"/>
+        <path d="M5.4 6.6v5.1h6.2v-5.1"/>
+      </svg>
+    </button>
+    <button class="nav more" id="more" title="更多操作">
+      <svg viewBox="0 0 10 6"><polyline points="2,1.5 5,4.5 8,1.5"/></svg>
+    </button>
+    <span class="sep"></span>
+    <div class="tabs" id="tabs"></div>
+    <div class="drag" id="drag" data-tauri-drag-region title="按住可拖动窗口，双击最大化/还原"></div>
+    <span class="hint" id="hint"></span>
+    <span class="sep"></span>
+    <div class="win">
+      <button class="wbtn" id="w-min" title="最小化">
+        <svg viewBox="0 0 10 10"><line x1="0" y1="5" x2="10" y2="5"/></svg>
+      </button>
+      <button class="wbtn" id="w-max" title="最大化">
+        <svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9"/></svg>
+      </button>
+      <button class="wbtn close" id="w-close" title="关闭">
+        <svg viewBox="0 0 10 10"><line x1="0" y1="0" x2="10" y2="10"/><line x1="10" y1="0" x2="0" y2="10"/></svg>
+      </button>
+    </div>
+  </div>
+
+<script>
+(async () => {
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+
+  const tabsEl = document.getElementById('tabs');
+  let state = [];
+
+  const activeTab = () => state.find((t) => t.active);
+
+  function render() {
+    tabsEl.replaceChildren();
+    for (const t of state) {
+      const tab = document.createElement('div');
+      tab.className = 'tab' + (t.active ? ' active' : '');
+      // 不设 title，避免右键时浏览器的原生提示气泡压在右键菜单上
+
+      const name = document.createElement('span');
+      name.className = 't';
+      name.textContent = t.title || '新标签';
+
+      const close = document.createElement('button');
+      close.className = 'x';
+      close.textContent = '×';
+      close.title = '关闭标签';
+      close.addEventListener('click', (e) => {
+        e.stopPropagation();
+        invoke('close_tab', { label: t.label });
+      });
+
+      tab.addEventListener('click', () => {
+        if (!t.active) invoke('switch_tab', { label: t.label });
+      });
+
+      // 右键：自绘菜单（关闭本标签 / 其他 / 左侧 / 右侧）
+      tab.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        invoke('tab_menu', { label: t.label, x: e.clientX, y: e.clientY });
+      });
+
+      tab.append(name, close);
+      tabsEl.append(tab);
+    }
+
+    const add = document.createElement('button');
+    add.className = 'add';
+    add.textContent = '+';
+    add.title = '新建标签';
+    add.addEventListener('click', () => invoke('new_tab', { url: null }));
+    tabsEl.append(add);
+  }
+
+  async function refresh() {
+    state = await invoke('tabs_snapshot');
+    render();
+  }
+
+  document.querySelectorAll('[data-act]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const map = { home: 'go_home' };
+      invoke(map[btn.dataset.act]);
+    });
+  });
+
+  // 主页右侧的向下箭头：把「后退 / 前进 / 刷新 / 清理缓存」收在一个下拉里
+  // 下拉本身是独立的无边框透明小窗（navmenu），40px 的工具栏装不下
+  const more = document.getElementById('more');
+  more.addEventListener('click', () => {
+    const rect = more.getBoundingClientRect();
+    more.classList.add('open');
+    invoke('nav_menu', { x: rect.left, y: 40 });
+  });
+
+  // 操作反馈提示
+  const hint = document.getElementById('hint');
+  let hintTimer = 0;
+  function showHint(text, ms = 2200) {
+    hint.textContent = text;
+    hint.classList.add('on');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove('on'), ms);
+  }
+
+  await listen('nav:closed', () => more.classList.remove('open'));
+  await listen('nav:clearing', () => showHint('正在清理全部缓存…', 6000));
+  await listen('nav:cleared', () => showHint('已清理全部缓存，正在回到主页', 3000));
+
+  document.getElementById('w-min').addEventListener('click', () => invoke('win_minimize'));
+  document.getElementById('w-max').addEventListener('click', () => invoke('win_toggle_max'));
+  document.getElementById('w-close').addEventListener('click', () => invoke('win_close'));
+
+  // 拖动 / 双击最大化交给 Tauri 的 data-tauri-drag-region（见 #drag 元素）
+
+  await listen('tabs:update', (event) => {
+    state = event.payload;
+    render();
+  });
+
+  await refresh();
+})();
+</script>
+</body>
+</html>

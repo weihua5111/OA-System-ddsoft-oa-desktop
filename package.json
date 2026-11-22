@@ -1,0 +1,13 @@
+{
+  "name": "oa-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OA 办公系统 Tauri 2 桌面客户端",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

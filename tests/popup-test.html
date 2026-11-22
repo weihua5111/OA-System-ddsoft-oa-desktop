@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>新窗口测试</title>
+<style>body{font-family:-apple-system,"Microsoft YaHei",sans-serif;padding:40px;line-height:2}</style></head>
+<body>
+<h1 id="h">新窗口打开测试</h1>
+<p><a id="link" href="http://113.250.182.194:9527" target="_blank">① target=_blank 链接</a></p>
+<p><button id="btn" onclick="window.open('http://113.250.182.194:9527','_blank')">② window.open 按钮</button></p>
+<p><a id="blank" href="javascript:;" onclick="var w=window.open('about:blank');w.location='http://113.250.182.194:9527'">③ about:blank 后赋值 location</a></p>
+</body>
+</html>

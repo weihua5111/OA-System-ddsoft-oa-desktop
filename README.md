@@ -1,0 +1,152 @@
+# OA Desktop（Tauri 2）
+
+把现有 OA 网页（`http://113.250.182.194:9527`）包成原生桌面客户端：启动即打开该地址，窗口/任务栏/安装包图标使用 `D:\dev\oa-electron\build\icons\icon-1024.png` 生成。**已在本机完成编译、打包并实测运行。**
+
+工程位置：`D:\dev\oa-desktop`
+
+> 日常改配置、换图标、打包发布的完整操作步骤见 **[`使用指南.md`](./使用指南.md)**，本文只讲工程本身的结构与实现。
+
+## 直接使用
+
+| 文件 | 说明 |
+|---|---|
+| `dist\OA Desktop.exe` | 绿色版，双击即用（约 3MB，无需安装，依赖系统已有 WebView2） |
+| `dist\OA Desktop_0.1.0_x64-setup.exe` | NSIS 安装包（约 1MB，装到当前用户，带开始菜单/桌面快捷方式） |
+
+已实测：exe 启动后窗口标题为「OA 办公系统」，WebView2 正常拉起并加载远端页面（1280×800，最小 1000×640，居中）。点 `✕` 不退出，收进托盘常驻；默认写入当前用户开机自启项。
+
+## 目录结构
+
+```
+D:\dev\oa-desktop\
+├─ dist/                         # 构建产物归档（exe + 安装包）
+├─ package.json                  # 仅用于 @tauri-apps/cli（npm run dev / build）
+├─ ui/index.html                 # 构建占位页（Tauri 要求 frontendDist 存在，运行时不用它）
+├─ ui/chrome.html                # 顶部工具栏（40px）：⌂ + 下拉箭头 + 页签条 + 拖动区 + 最小化/最大化/关闭
+├─ ui/navmenu.html               # 主页右侧下拉（后退/前进/刷新/清理全部缓存），透明小窗里的圆角卡片
+├─ ui/menu.html                  # 页签右键菜单（透明小窗里的圆角卡片）
+├─ tools/round-icon.ps1          # 给图标套圆角遮罩，生成 icon-rounded-1024.png 母版
+├─ tools/make-icons.ps1          # 从单张 PNG 生成整套图标（也可用 npx tauri icon）
+├─ tools/build.ps1               # 一键构建（带工具链变量 + 自动归档 dist）
+└─ src-tauri/
+   ├─ Cargo.toml                 # tauri 2.12.x，release 开 LTO + strip
+   ├─ build.rs
+   ├─ tauri.conf.json            # 产品名、标识符、NSIS 打包、图标清单
+   ├─ capabilities/default.json  # 只给本地工具栏 webview 开 core:default，页面 webview 无本地权限
+   ├─ icons/                     # 32/128/256/512 PNG + 多尺寸 icon.ico
+   ├─ src/main.rs                # 顶层窗口 + 工具栏 + 标签页 webview + IPC 命令
+   └─ target/                    # 编译中间产物与最终二进制
+```
+
+## 关键实现（浏览器式标签页）
+
+整体是"一个顶层窗口 + 多个子 webview"的结构：顶部一条本地工具栏，下面是若干个页面 webview，同一时刻只有活动那个可见。
+
+```rust
+// 顶层窗口：无边框，缩放/投影交给系统
+let window = WindowBuilder::new(app, "main").title("OA 办公系统")
+    .decorations(false).shadow(true)
+    .build()?;
+// 顶部工具栏（本地页 ui/chrome.html，只有它有 IPC 权限），只有页签这一行 40px
+window.add_child(WebviewBuilder::new("chrome", WebviewUrl::App("chrome.html".into())), (0,0), (宽, 40))?;
+// 每个标签 = 一个子 webview
+window.add_child(WebviewBuilder::new(label, WebviewUrl::External(url)), (0,40), (宽, 高-40))?;
+```
+
+- `apply_layout()` 负责排版：活动标签铺满内容区并 `show()`，其余 `hide()` + 移到 `(-10000,-10000)` 并缩到 1×1，确保隐藏后不会盖住活动页（WebView2 单靠 `SetIsVisible(false)` 偶发不生效）。
+- 工具栏用 `window.__TAURI__.core.invoke` 调 Rust 命令：`tabs_snapshot` / `new_tab` / `switch_tab` / `close_tab` / `go_home` / `nav_menu` / `nav_menu_action` / `tab_menu` / `tab_menu_action` / `win_minimize` / `win_toggle_max` / `win_close`；Rust 侧通过 `emit_to("chrome", "tabs:update")` 把标签列表推回工具栏。
+- 工具栏只保留一个主页 `⌂`，右侧紧跟一个向下箭头：下拉里是 `后退 / 前进 / 刷新 / 清理全部缓存`。下拉是独立透明小窗 `navmenu`（`ui/navmenu.html`），因此不受 40px 高度限制，样式完全自绘。
+- `清理全部缓存` 点一次即执行：`clear_all_cache()` 对当前 profile 调 `Webview::clear_all_browsing_data()`（WebView2 `ICoreWebView2Profile2::ClearBrowsingDataAll`），清 HTTP 缓存、Cookie、localStorage、IndexedDB、Service Worker 等，等 1.8s 让磁盘落盘后再收成一个标签回到 `DEFAULT_URL`。
+- 没有系统标题栏：最小化/最大化/关闭是 `ui/chrome.html` 自绘的按钮（走 `win_*` 命令）；拖动和双击最大化用 Tauri 自带 `data-tauri-drag-region`，需要在 capability 里放 `core:window:allow-start-dragging` 和 `core:window:allow-internal-toggle-maximize`。
+- 需要 `tauri` crate 的 `unstable` feature（`Window::add_child` 被它门控），`Cargo.toml` 里已开。
+- 换服务端地址：只改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或启动时用 `OA_DESKTOP_URL` 覆盖。
+
+## 新窗口（target="_blank" / window.open）
+
+WebView2 默认不接管新窗口请求，点了没有任何反应。现在每个标签的 `on_new_window` 都把请求转成**同一窗口内的新标签**，并 `Deny` 原来的独立窗口：
+
+```rust
+.on_new_window(move |target, _features| {
+    // 不能在 WebView2 回调里同步建 webview（会死锁），必须另起线程
+    std::thread::spawn(move || { create_tab(&app, target, true); });
+    NewWindowResponse::Deny
+})
+```
+
+- 尺寸策略：不再理会网页 `window.open` 传的 width/height（OA 里常见 600×500 小窗），新标签直接铺满内容区。
+- 独立窗口按钮已去掉，工具栏右侧也不再有清缓存按钮：清缓存移到了主页右侧下拉（见上），点一次即生效。
+- 已用 `tests/` 里的本地页验证：`target="_blank"`、`window.open`、新建标签、切换标签、关闭标签全部生效；清缓存后回到登录页。
+- 标签右键菜单：`tab_menu` 弹的是一个独立的无边框透明小窗 `ui/menu.html`（label `tabmenu`，`decorations(false)` + `transparent(true)` + `always_on_top`），所以不受 40px 工具栏高度限制、样式完全可控；点菜单项走 `tab_menu_action` → `close_tabs()`，失焦/点空白/按 Esc 自动收起。
+- 主页下拉 `navmenu` 与标签菜单共用 `show_popup()` 的坐标换算/贴边回夹逻辑，两个菜单互斥显示。
+- 已知取舍：标签页之间没有 `window.opener` 关系，依赖 opener 回写数据的弹窗（打开后由子窗口 `opener.xxx()` 自动填表那种）需要在网页侧改造；`window.open` 返回 `null` 也可能让个别 JS 报错（不影响主流程）。
+- 复现方式：`node tests/serve.js` 起本地页，`OA_DESKTOP_URL=http://127.0.0.1:8765/popup-auto.html` 启动客户端；要看动作日志再加 `OA_DESKTOP_LOG=1`，日志在 `D:\dev\_logs\cmd.log`。
+
+## 本机已安装的工具链（都在 D 盘）
+
+| 组件 | 位置 / 版本 |
+|---|---|
+| Rust | `D:\dev\.rust\rustup` + `D:\dev\.rust\cargo`，rustc/cargo 1.100.0 |
+| MSVC C++ 生成工具 | `D:\VS\BuildTools`，MSVC 14.44.35207 |
+| Windows SDK | `10.0.26100.0` |
+| WebView2 Runtime | 158.0.4370.33（系统自带） |
+| Node | 22.23.2 |
+| 编译产物 | `src-tauri\target`（工程内，无需外部 CARGO_TARGET_DIR） |
+
+`D:\dev\.rust\cargo\bin` 已加入用户 PATH，新开终端可直接 `cargo -V`。
+
+## 构建命令
+
+```powershell
+cd D:\dev\oa-desktop
+pwsh -File .\tools\build.ps1          # release 构建 + NSIS 安装包，自动归档到 dist
+pwsh -File .\tools\build.ps1 -Dev     # 调试运行
+```
+
+等价的原始命令：
+
+```powershell
+$env:RUSTUP_HOME='D:\dev\.rust\rustup'
+$env:CARGO_HOME='D:\dev\.rust\cargo'
+$env:Path="D:\dev\.rust\cargo\bin;$env:Path"
+npx tauri build
+```
+
+产物原始路径：`src-tauri\target\release\oa-desktop.exe`、`src-tauri\target\release\bundle\nsis\OA Desktop_0.1.0_x64-setup.exe`。首次全量编译约 7 分钟，改代码后二次构建约 30 秒。
+
+## 常驻托盘与开机自启
+
+- `WindowEvent::CloseRequested` 里 `api.prevent_close()` 后隐藏窗口；`win_close` 命令同样只做 `window.hide()`。所以 `✕`、`Alt+F4` 都只是收起窗口，进程继续跑（登录态、标签都在）。
+- 托盘由 `build_tray()` 构建（`TRAY_ID="oa-tray"`，图标取 `default_window_icon()`）：左键单击恢复窗口（`show + unminimize + set_focus + apply_layout`），右键菜单 `显示主窗口` / `开机自动启动`（勾选态取真实 `is_enabled()`）/ `退出`（`app.exit(0)`）。
+- 开机自启用 `tauri-plugin-autostart`（`Cargo.toml` 里 `tauri-plugin-autostart = "2"`），写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，**普通用户权限即可，不弹 UAC**。
+- 启动时带 `--autostart`（`AUTOSTART_ARG`）就不显示窗口，只驻留托盘。
+- 首次运行才默认 `enable()` 并写标记 `%APPDATA%\com.ddsoft.oa.desktop\autostart-seeded`；标记存在后完全尊重用户在托盘里的勾选状态（取消了不会下次又被打开）；若当前仍为开启状态则再 `enable()` 一次把路径刷新成当前 exe，解决换目录/换盘后自启失效。
+- 托盘图标常被 Windows 收进 `^` 隐藏图标区，属系统策略，不是程序没建托盘。
+
+## 图标
+
+从 `D:\dev\oa-electron\build\icons\icon-1024.png` 出发：先由 `tools\round-icon.ps1` 套一层 26% 圆角 + 2% 留白的遮罩，得到 `tools\icon-rounded-1024.png`，再用它生成 `32x32.png`、`64x64.png`、`128x128.png`、`128x128@2x.png`(256)、`icon.png`(512)、`icon.ico`(16/24/32/48/64/256 多尺寸内嵌)。exe 图标、窗口图标、任务栏图标都用这套。
+
+安装包 `setup.exe` 的图标是另一套资源，由 `tauri.conf.json` 的 `bundle.windows.nsis.installerIcon` 指向 `icons/icon.ico`；不配的话 setup.exe 会显示 NSIS 自带的通用图标。
+
+重新生成：
+
+```powershell
+pwsh -File .\tools\round-icon.ps1 -Source 'D:\dev\oa-electron\build\icons\icon-1024.png' -Out '.\tools\icon-rounded-1024.png'
+npx tauri icon '.\tools\icon-rounded-1024.png' -o src-tauri\icons
+Remove-Item src-tauri\icons\android,src-tauri\icons\ios -Recurse -Force -ErrorAction SilentlyContinue
+```
+
+Windows 会缓存旧图标，换完执行 `ie4uinit.exe -show` 刷新；仍不对就重启资源管理器。
+
+## 注意事项
+
+- 打包时 `productName` 用 ASCII 的 `OA Desktop`，规避 NSIS 中文路径问题；窗口标题仍是中文。
+- 首次打包会下载 NSIS 到 `%LOCALAPPDATA%\tauri\NSIS`（已缓存，后续离线也能打）。
+- 构建日志里有一条 `__TAURI_BUNDLE_TYPE variable not found` 警告，属于 bundler 元数据提示，不影响安装包运行，只影响将来接入自动更新插件时的兼容性。
+- 图标由 `D:\dev\oa-electron\build\icons\icon-1024.png` 生成；若换回 180px 级小图，32×32 处白色笔画会偏细。
+- 安装包只支持 x64；要 32 位或 ARM64 需补对应 target 与签名配置。
+- C 盘只剩约 0.8GB，所以工程、工具链、编译产物全部落在 D 盘；为腾空间清空过 npm 下载缓存（可再生），未动任何业务与个人文件。
+
+
+
+

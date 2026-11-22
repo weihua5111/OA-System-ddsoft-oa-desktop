@@ -1,0 +1,22 @@
+[package]
+name = "oa-desktop"
+version = "0.1.0"
+description = "OA 办公系统桌面客户端"
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# unstable: 打开多 webview（标签页）能力；tray-icon: 托盘常驻；image-png: 托盘图标解码
+tauri = { version = "2", features = ["unstable", "tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+panic = "abort"

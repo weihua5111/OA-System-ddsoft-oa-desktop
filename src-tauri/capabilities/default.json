@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "只给本地页（chrome 工具栏 / tabmenu 标签菜单 / navmenu 导航菜单）开放核心能力；远端 OA 页面不拿任何本地权限",
+  "webviews": ["chrome", "tabmenu", "navmenu"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}

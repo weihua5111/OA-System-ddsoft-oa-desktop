@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>自动弹窗测试</title></head>
+<body style="font-family:'Microsoft YaHei',sans-serif;padding:40px">
+<h1>自动弹窗测试</h1>
+<p id="s">1.5 秒后自动调用 window.open…</p>
+<script>
+  setTimeout(function () {
+    document.getElementById('s').textContent = '已调用 window.open';
+    window.open('http://127.0.0.1:8765/marker.html', '_blank');
+  }, 1500);
+</script>
+</body></html>
