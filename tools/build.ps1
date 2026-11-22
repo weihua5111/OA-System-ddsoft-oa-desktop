@@ -23,11 +23,22 @@ try {
   else {
     npx tauri build
 
-    # 归档到 dist，方便直接拿包
+    # 归档到 dist，方便直接拿包；显示名以 tauri.conf.json 的 productName 为准
     $bin  = Join-Path $root 'src-tauri\target\release'
     $dist = Join-Path $root 'dist'
     New-Item -ItemType Directory -Force -Path $dist | Out-Null
-    Copy-Item (Join-Path $bin 'oa-desktop.exe') (Join-Path $dist 'OA Desktop.exe') -Force
+
+    $conf = Get-Content (Join-Path $root 'src-tauri\tauri.conf.json') -Raw | ConvertFrom-Json
+    $displayName = $conf.productName
+    $exeName = "$displayName.exe"
+
+    # Cargo 名仍是 oa-desktop.exe，归档时改成产品名，和安装包/快捷方式一致
+    Copy-Item (Join-Path $bin 'oa-desktop.exe') (Join-Path $dist $exeName) -Force
+
+    # 同名旧文件（改名前的产物）清掉，避免 dist 里同时存在两套
+    Get-ChildItem $dist -Filter '*.exe' |
+      Where-Object { $_.Name -ne $exeName -and $_.Name -notlike '*setup.exe' } |
+      Remove-Item -Force
     $setup = Get-ChildItem (Join-Path $bin 'bundle\nsis') -Filter '*setup.exe' -ErrorAction SilentlyContinue |
       Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($setup) { Copy-Item $setup.FullName $dist -Force }

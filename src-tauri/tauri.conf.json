@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OA Desktop",
+  "productName": "DDSOFT办公",
   "version": "0.1.0",
   "identifier": "com.ddsoft.oa.desktop",
   "build": {

@@ -20,7 +20,7 @@ const DEFAULT_URL: &str = "http://113.250.182.194:9527";
 const WINDOW_LABEL: &str = "main";
 /// 顶部工具栏（页签 + 地址栏）所在的本地 webview
 const CHROME_LABEL: &str = "chrome";
-const WINDOW_TITLE: &str = "OA 办公系统";
+const WINDOW_TITLE: &str = "DDSOFT办公";
 /// 联调/换服时可临时用环境变量覆盖默认地址，不必重新编译。
 const URL_ENV: &str = "OA_DESKTOP_URL";
 /// 工具栏总高度：只保留一行页签（36→40 取决于 ui/chrome.html 的 .bar 高度），两边必须一致

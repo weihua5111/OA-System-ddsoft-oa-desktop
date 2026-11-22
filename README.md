@@ -1,4 +1,4 @@
-# OA Desktop（Tauri 2）
+# DDSOFT办公（Tauri 2）
 
 把现有 OA 网页（`http://113.250.182.194:9527`）包成原生桌面客户端：启动即打开该地址，窗口/任务栏/安装包图标使用 `D:\dev\oa-electron\build\icons\icon-1024.png` 生成。**已在本机完成编译、打包并实测运行。**
 
@@ -10,10 +10,10 @@
 
 | 文件 | 说明 |
 |---|---|
-| `dist\OA Desktop.exe` | 绿色版，双击即用（约 3MB，无需安装，依赖系统已有 WebView2） |
-| `dist\OA Desktop_0.1.0_x64-setup.exe` | NSIS 安装包（约 1MB，装到当前用户，带开始菜单/桌面快捷方式） |
+| `dist\DDSOFT办公.exe` | 绿色版，双击即用（约 3MB，无需安装，依赖系统已有 WebView2） |
+| `dist\DDSOFT办公_0.1.0_x64-setup.exe` | NSIS 安装包（约 1MB，装到当前用户，带开始菜单/桌面快捷方式） |
 
-已实测：exe 启动后窗口标题为「OA 办公系统」，WebView2 正常拉起并加载远端页面（1280×800，最小 1000×640，居中）。点 `✕` 不退出，收进托盘常驻；默认写入当前用户开机自启项。
+已实测：exe 启动后窗口标题为「DDSOFT办公」，WebView2 正常拉起并加载远端页面（1280×800，最小 1000×640，居中）。点 `✕` 不退出，收进托盘常驻；默认写入当前用户开机自启项。
 
 ## 目录结构
 
@@ -44,7 +44,7 @@ D:\dev\oa-desktop\
 
 ```rust
 // 顶层窗口：无边框，缩放/投影交给系统
-let window = WindowBuilder::new(app, "main").title("OA 办公系统")
+let window = WindowBuilder::new(app, "main").title("DDSOFT办公")
     .decorations(false).shadow(true)
     .build()?;
 // 顶部工具栏（本地页 ui/chrome.html，只有它有 IPC 权限），只有页签这一行 40px
@@ -111,7 +111,7 @@ $env:Path="D:\dev\.rust\cargo\bin;$env:Path"
 npx tauri build
 ```
 
-产物原始路径：`src-tauri\target\release\oa-desktop.exe`、`src-tauri\target\release\bundle\nsis\OA Desktop_0.1.0_x64-setup.exe`。首次全量编译约 7 分钟，改代码后二次构建约 30 秒。
+产物原始路径：`src-tauri\target\release\oa-desktop.exe`、`src-tauri\target\release\bundle\nsis\DDSOFT办公_0.1.0_x64-setup.exe`。首次全量编译约 7 分钟，改代码后二次构建约 30 秒。
 
 ## 常驻托盘与开机自启
 
@@ -140,7 +140,7 @@ Windows 会缓存旧图标，换完执行 `ie4uinit.exe -show` 刷新；仍不�
 
 ## 注意事项
 
-- 打包时 `productName` 用 ASCII 的 `OA Desktop`，规避 NSIS 中文路径问题；窗口标题仍是中文。
+- 对外名称统一为 `DDSOFT办公`：`productName` 决定安装包/快捷方式/控制面板名，`WINDOW_TITLE` 决定任务栏文字，`build.ps1` 按 `productName` 把绿色版归档成 `DDSOFT办公.exe`。Cargo 包名仍是 `oa-desktop`（只影响编译中间产物名）。
 - 首次打包会下载 NSIS 到 `%LOCALAPPDATA%\tauri\NSIS`（已缓存，后续离线也能打）。
 - 构建日志里有一条 `__TAURI_BUNDLE_TYPE variable not found` 警告，属于 bundler 元数据提示，不影响安装包运行，只影响将来接入自动更新插件时的兼容性。
 - 图标由 `D:\dev\oa-electron\build\icons\icon-1024.png` 生成；若换回 180px 级小图，32×32 处白色笔画会偏细。
