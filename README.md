@@ -1,26 +1,34 @@
-# DDSOFT办公（Tauri 2）
+# DDSOFT 办公（Tauri 2）
 
-把现有 OA 网页（`http://113.250.182.194:9527`）包成原生桌面客户端：启动即打开该地址，窗口/任务栏/安装包图标使用 `D:\dev\oa-electron\build\icons\icon-1024.png` 生成。**已在本机完成编译、打包并实测运行。**
+把现有 OA 网页（`http://113.250.182.194:9527`）包成原生桌面客户端：启动即打开该地址，窗口 / 任务栏 / 安装包图标使用 `D:\dev\ddsoft-oa-electron\build\icons\icon-1024.png` 生成。**已在本机完成编译、打包并实测运行。**
 
-工程位置：`D:\dev\oa-desktop`
+工程位置：`D:\dev\ddsoft-oa-desktop`
 
-> 日常改配置、换图标、打包发布的完整操作步骤见 **[`使用指南.md`](./使用指南.md)**；本文既是本仓库的工程说明，也是整套 DDSOFT 办公的产品入口与项目导航。
+> 日常改配置、换图标、打包发布的完整操作步骤见 
+>
+> [使用指南.md](./使用指南.md)
+>
+> ；本文既是本仓库的工程说明，也是整套 DDSOFT 办公的产品入口与项目导航。
 
 ## 项目导航
 
-DDSOFT 办公由下面几个仓库组成，本仓库是其中之一（Tauri 2 桌面客户端），同时也是整套系统的导航入口。
+DDSOFT 办公是一套企业级「OA + 工作流 + 业务中台」产品族，由下面五个仓库组成，代码在 GitCode、GitHub、Gitee 三处同步托管，本仓库是其中之一（Tauri 2 桌面客户端），同时也是整套系统的导航入口。
 
-| 仓库 | 定位 | 技术栈 | 代码托管 |
-| --- | --- | --- | --- |
-| **oa-desktop**（本仓库） | Windows 桌面客户端（可自行打包多平台，请看使用手册）：浏览器式多标签、页签右键菜单、主页下拉（后退 / 前进 / 刷新 / 清理全部缓存）、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2 | [GitHub](https://github.com/llm52283/oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop) · [Gitee](https://gitee.com/6436456/ddsoft-oa-desktop) |
-| **oa-web** | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理 | Vue 3 + Vite + TypeScript + Naive UI | [GitHub](https://github.com/llm52283/oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) · [Gitee](https://gitee.com/6436456/ddsoft-oa-web) |
-| **oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层 | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) · [Gitee](https://gitee.com/6436456/ddsoft-oa-service) |
-| **oa-electron** | 专门版桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心 | Electron 45 + Vue 3 + TypeScript + Vite 8 | [GitHub](https://github.com/llm52283/oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) · [Gitee](https://gitee.com/6436456/ddsoft-oa-electron) |
-| **oa-office** | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx` | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0） | [GitHub](https://github.com/llm52283/oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office) |
+
+
+| 仓库                  | 定位                                                                                  | 技术栈                                                             | 代码托管                                                                                                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **ddsoft-oa-desktop**（本仓库） | Windows 桌面客户端（可自行打包多平台，请看使用手册）：浏览器式多标签、页签右键菜单、主页下拉（后退 / 前进 / 刷新 / 清理全部缓存）、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2                                       | [GitHub](https://github.com/llm52283/oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop) · [Gitee](https://gitee.com/6436456/ddsoft-oa-desktop)    |
+| **ddsoft-oa-web**     | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理                                                   | Vue 3 + Vite + TypeScript + Naive UI                            | [GitHub](https://github.com/llm52283/oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) · [Gitee](https://gitee.com/6436456/ddsoft-oa-web)                |
+| **ddsoft-oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层                               | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) · [Gitee](https://gitee.com/6436456/ddsoft-oa-service)    |
+| **ddsoft-oa-electron**| 专门版桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心                                            | Electron 45 + Vue 3 + TypeScript + Vite 8                       | [GitHub](https://github.com/llm52283/oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) · [Gitee](https://gitee.com/6436456/ddsoft-oa-electron) |
+| **ddsoft-oa-office**  | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx`   | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0）                        | [GitHub](https://github.com/llm52283/oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office)                                                             |
 
 各仓库的调用关系：
 
-```text
+
+
+```
 oa-web（前端后台）── iframe ──▶ oa-office / mini-office（文档预览与在线编辑）
    │
    └── REST + WebSocket ──▶ oa-service（Spring Boot + Flowable + PostgreSQL）
@@ -28,45 +36,55 @@ oa-web（前端后台）── iframe ──▶ oa-office / mini-office（文档
 oa-desktop / oa-electron（桌面外壳）── 加载 ──▶ oa-web 页面（http://113.250.182.194:9527）
 ```
 
-> 以上仓库在 GitHub 上均为私有库，GitCode 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
+> 以上仓库在 GitHub 上为私有库，GitCode / Gitee 上有对应镜像（`ddsoft-oa-office` 的 Gitee 镜像尚未创建）；没有权限时打开会提示 404，需要访问请联系维护者。
 
 ## 在线试用
 
-浏览器直接打开 **<http://113.250.182.194:9527/>** 即可体验完整的 OA（工作台、日程、即时通讯、流程审批等），不需要安装任何东西。登录账号请联系维护者分配，当前环境没有对外开放的测试账号。
+浏览器直接打开 [http://113.250.182.194:9527/](http://113.250.182.194:9527/) 即可体验完整的 OA（工作台、日程、即时通讯、流程审批等），不需要安装任何东西。登录账号请联系维护者分配，当前环境没有对外开放的测试账号。
 
 ## 下载试用
 
 桌面客户端已经打包归档在 `dist/`，并随仓库一起提交，看完 README 直接点下载就能跑：
 
-| 文件 | 说明 | 下载 |
-|---|---|---|
-| `DDSOFT办公.exe` | 绿色版，约 3MB，双击即用，无需安装（依赖系统已有的 WebView2） | **[下载](dist/DDSOFT办公.exe)** |
-| `DDSOFT办公_0.1.0_x64-setup.exe` | NSIS 安装包，约 1MB，装到当前用户，带开始菜单 / 桌面快捷方式 | **[下载](dist/DDSOFT办公_0.1.0_x64-setup.exe)** |
+
+
+| 文件                             | 说明                                    | 下载                                      |
+| ------------------------------ | ------------------------------------- | --------------------------------------- |
+| `DDSOFT办公.exe`                 | 绿色版，约 3MB，双击即用，无需安装（依赖系统已有的 WebView2） | [下载](dist/DDSOFT办公.exe)                 |
+| `DDSOFT办公_0.1.0_x64-setup.exe` | NSIS 安装包，约 1MB，装到当前用户，带开始菜单 / 桌面快捷方式  | [下载](dist/DDSOFT办公_0.1.0_x64-setup.exe) |
 
 在仓库页面点 `Download` 即可拿到 exe；首次运行时 Windows SmartScreen 可能提示未知发布者，选「更多信息 → 仍要运行」即可（当前构建未做代码签名）。
 
-已实测：exe 启动后窗口标题为「DDSOFT办公」，WebView2 正常拉起并加载远端页面（1280×800，最小 1000×640，居中）。点 `✕` 不退出，收进托盘常驻；默认写入当前用户开机自启项。
+已实测：exe 启动后窗口标题为「DDSOFT 办公」，WebView2 正常拉起并加载远端页面（1280×800，最小 1000×640，居中）。点 `✕` 不退出，收进托盘常驻；默认写入当前用户开机自启项。
 
 ## 界面预览
 
 客户端里跑的是现有 OA 网页，下面是实际运行效果（每张图顶部那条 40px 工具栏和标签条由客户端自绘）。
 
-**企业工作台**：待办 / 已办 / 抄送 / 消息四项统计，日程与待办列表、通知公告、系统应用入口一屏排开。图中同时展示了标签页右键菜单——关闭本标签 / 关闭其他标签 / 关闭左侧标签 / 关闭右侧标签。
+**企业工作台**：待办 / 已办 / 抄送 / 消息四项统计，日程与待办列表、通知公告、系统应用入口一屏排开。图中同时展示了标签页右键菜单 —— 关闭本标签 / 关闭其他标签 / 关闭左侧标签 / 关闭右侧标签。
 
-![企业工作台](public/image/workbench.png)
 
-**日程管理**：月视图日历，个人日程、流程实例、节假日分别用绿 / 黄 / 红标出，左下是当天的议程清单。图中展开的是主页 `⌂` 右侧的向下箭头——后退、前进、刷新、清理全部缓存。
 
-![日程管理](public/image/calendar.png)
+![企业工作台](public/demo/workbench.png)
+
+**日程管理**：月视图日历，个人日程、流程实例、节假日分别用绿 / 黄 / 红标出，左下是当天的议程清单。图中展开的是主页 `⌂` 右侧的向下箭头 —— 后退、前进、刷新、清理全部缓存。
+
+
+
+![日程管理](public/demo/calendar.png)
 
 **即时通讯**：消息 / 通讯录 / 待办 / 工作台四个分区，会话区右侧是成员资料卡、工作动态和本月任务类别占比。
 
-![即时通讯](public/image/im.png)
+
+
+![即时通讯](public/demo/im.png)
 
 ## 目录结构
 
+
+
 ```
-D:\dev\oa-desktop\
+D:\dev\ddsoft-oa-desktop\
 ├─ dist/                         # 构建产物归档（exe + 安装包），已纳入版本库，可直接下载
 ├─ package.json                  # 仅用于 @tauri-apps/cli（npm run dev / build）
 ├─ ui/index.html                 # 构建占位页（Tauri 要求 frontendDist 存在，运行时不用它）
@@ -88,9 +106,11 @@ D:\dev\oa-desktop\
 
 ## 关键实现（浏览器式标签页）
 
-整体是"一个顶层窗口 + 多个子 webview"的结构：顶部一条本地工具栏，下面是若干个页面 webview，同一时刻只有活动那个可见。
+整体是 "一个顶层窗口 + 多个子 webview" 的结构：顶部一条本地工具栏，下面是若干个页面 webview，同一时刻只有活动那个可见。
 
-```rust
+
+
+```
 // 顶层窗口：无边框，缩放/投影交给系统
 let window = WindowBuilder::new(app, "main").title("DDSOFT办公")
     .decorations(false).shadow(true)
@@ -101,20 +121,31 @@ window.add_child(WebviewBuilder::new("chrome", WebviewUrl::App("chrome.html".int
 window.add_child(WebviewBuilder::new(label, WebviewUrl::External(url)), (0,40), (宽, 高-40))?;
 ```
 
-- `apply_layout()` 负责排版：活动标签铺满内容区并 `show()`，其余 `hide()` + 移到 `(-10000,-10000)` 并缩到 1×1，确保隐藏后不会盖住活动页（WebView2 单靠 `SetIsVisible(false)` 偶发不生效）。
-- 工具栏用 `window.__TAURI__.core.invoke` 调 Rust 命令：`tabs_snapshot` / `new_tab` / `switch_tab` / `close_tab` / `go_home` / `nav_menu` / `nav_menu_action` / `tab_menu` / `tab_menu_action` / `win_minimize` / `win_toggle_max` / `win_close`；Rust 侧通过 `emit_to("chrome", "tabs:update")` 把标签列表推回工具栏。
-- 工具栏只保留一个主页 `⌂`，右侧紧跟一个向下箭头：下拉里是 `后退 / 前进 / 刷新 / 清理全部缓存`。下拉是独立透明小窗 `navmenu`（`ui/navmenu.html`），因此不受 40px 高度限制，样式完全自绘。
-- `清理全部缓存` 点一次即执行：`clear_all_cache()` 对当前 profile 调 `Webview::clear_all_browsing_data()`（WebView2 `ICoreWebView2Profile2::ClearBrowsingDataAll`），清 HTTP 缓存、Cookie、localStorage、IndexedDB、Service Worker 等，等 1.8s 让磁盘落盘后再收成一个标签回到 `DEFAULT_URL`。
-- 没有系统标题栏：最小化/最大化/关闭是 `ui/chrome.html` 自绘的按钮（走 `win_*` 命令）；拖动和双击最大化用 Tauri 自带 `data-tauri-drag-region`，需要在 capability 里放 `core:window:allow-start-dragging` 和 `core:window:allow-internal-toggle-maximize`。
-- 需要 `tauri` crate 的 `unstable` feature（`Window::add_child` 被它门控），`Cargo.toml` 里已开。
-- 换服务端地址：只改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或启动时用 `OA_DESKTOP_URL` 覆盖。
-- 工具栏、标签条、页签右键菜单和主页下拉的实际样子见上方「界面预览」：前两张截图分别展开了标签右键菜单和 `⌂` 下拉。
 
-## 新窗口（target="_blank" / window.open）
+
+* `apply_layout()` 负责排版：活动标签铺满内容区并 `show()`，其余 `hide()` + 移到 `(-10000,-10000)` 并缩到 1×1，确保隐藏后不会盖住活动页（WebView2 单靠 `SetIsVisible(false)` 偶发不生效）。
+
+* 工具栏用 `window.__TAURI__.core.invoke` 调 Rust 命令：`tabs_snapshot` / `new_tab` / `switch_tab` / `close_tab` / `go_home` / `nav_menu` / `nav_menu_action` / `tab_menu` / `tab_menu_action` / `win_minimize` / `win_toggle_max` / `win_close`；Rust 侧通过 `emit_to("chrome", "tabs:update")` 把标签列表推回工具栏。
+
+* 工具栏只保留一个主页 `⌂`，右侧紧跟一个向下箭头：下拉里是 `后退 / 前进 / 刷新 / 清理全部缓存`。下拉是独立透明小窗 `navmenu`（`ui/navmenu.html`），因此不受 40px 高度限制，样式完全自绘。
+
+* `清理全部缓存` 点一次即执行：`clear_all_cache()` 对当前 profile 调 `Webview::clear_all_browsing_data()`（WebView2 `ICoreWebView2Profile2::ClearBrowsingDataAll`），清 HTTP 缓存、Cookie、localStorage、IndexedDB、Service Worker 等，等 1.8s 让磁盘落盘后再收成一个标签回到 `DEFAULT_URL`。
+
+* 没有系统标题栏：最小化 / 最大化 / 关闭是 `ui/chrome.html` 自绘的按钮（走 `win_*` 命令）；拖动和双击最大化用 Tauri 自带 `data-tauri-drag-region`，需要在 capability 里放 `core:window:allow-start-dragging` 和 `core:window:allow-internal-toggle-maximize`。
+
+* 需要 `tauri` crate 的 `unstable` feature（`Window::add_child` 被它门控），`Cargo.toml` 里已开。
+
+* 换服务端地址：只改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或启动时用 `OA_DESKTOP_URL` 覆盖。
+
+* 工具栏、标签条、页签右键菜单和主页下拉的实际样子见上方「界面预览」：前两张截图分别展开了标签右键菜单和 `⌂` 下拉。
+
+## 新窗口（target="\_blank" /window.open）
 
 WebView2 默认不接管新窗口请求，点了没有任何反应。现在每个标签的 `on_new_window` 都把请求转成**同一窗口内的新标签**，并 `Deny` 原来的独立窗口：
 
-```rust
+
+
+```
 .on_new_window(move |target, _features| {
     // 不能在 WebView2 回调里同步建 webview（会死锁），必须另起线程
     std::thread::spawn(move || { create_tab(&app, target, true); });
@@ -122,38 +153,52 @@ WebView2 默认不接管新窗口请求，点了没有任何反应。现在每�
 })
 ```
 
-- 尺寸策略：不再理会网页 `window.open` 传的 width/height（OA 里常见 600×500 小窗），新标签直接铺满内容区。
-- 独立窗口按钮已去掉，工具栏右侧也不再有清缓存按钮：清缓存移到了主页右侧下拉（见上），点一次即生效。
-- 已用 `tests/` 里的本地页验证：`target="_blank"`、`window.open`、新建标签、切换标签、关闭标签全部生效；清缓存后回到登录页。
-- 标签右键菜单：`tab_menu` 弹的是一个独立的无边框透明小窗 `ui/menu.html`（label `tabmenu`，`decorations(false)` + `transparent(true)` + `always_on_top`），所以不受 40px 工具栏高度限制、样式完全可控；点菜单项走 `tab_menu_action` → `close_tabs()`，失焦/点空白/按 Esc 自动收起。
-- 主页下拉 `navmenu` 与标签菜单共用 `show_popup()` 的坐标换算/贴边回夹逻辑，两个菜单互斥显示。
-- 已知取舍：标签页之间没有 `window.opener` 关系，依赖 opener 回写数据的弹窗（打开后由子窗口 `opener.xxx()` 自动填表那种）需要在网页侧改造；`window.open` 返回 `null` 也可能让个别 JS 报错（不影响主流程）。
-- 复现方式：`node tests/serve.js` 起本地页，`OA_DESKTOP_URL=http://127.0.0.1:8765/popup-auto.html` 启动客户端；要看动作日志再加 `OA_DESKTOP_LOG=1`，日志在 `D:\dev\_logs\cmd.log`。
+
+
+* 尺寸策略：不再理会网页 `window.open` 传的 width/height（OA 里常见 600×500 小窗），新标签直接铺满内容区。
+
+* 独立窗口按钮已去掉，工具栏右侧也不再有清缓存按钮：清缓存移到了主页右侧下拉（见上），点一次即生效。
+
+* 已用 `tests/` 里的本地页验证：`target="_blank"`、`window.open`、新建标签、切换标签、关闭标签全部生效；清缓存后回到登录页。
+
+* 标签右键菜单：`tab_menu` 弹的是一个独立的无边框透明小窗 `ui/menu.html`（label `tabmenu`，`decorations(false)` + `transparent(true)` + `always_on_top`），所以不受 40px 工具栏高度限制、样式完全可控；点菜单项走 `tab_menu_action` → `close_tabs()`，失焦 / 点空白 / 按 Esc 自动收起。
+
+* 主页下拉 `navmenu` 与标签菜单共用 `show_popup()` 的坐标换算 / 贴边回夹逻辑，两个菜单互斥显示。
+
+* 已知取舍：标签页之间没有 `window.opener` 关系，依赖 opener 回写数据的弹窗（打开后由子窗口 `opener.xxx()` 自动填表那种）需要在网页侧改造；`window.open` 返回 `null` 也可能让个别 JS 报错（不影响主流程）。
+
+* 复现方式：`node tests/serve.js` 起本地页，`OA_DESKTOP_URL=http://127.0.0.1:8765/popup-auto.html` 启动客户端；要看动作日志再加 `OA_DESKTOP_LOG=1`，日志在 `D:\dev\_logs\cmd.log`。
 
 ## 本机已安装的工具链（都在 D 盘）
 
-| 组件 | 位置 / 版本 |
-|---|---|
-| Rust | `D:\dev\.rust\rustup` + `D:\dev\.rust\cargo`，rustc/cargo 1.100.0 |
-| MSVC C++ 生成工具 | `D:\VS\BuildTools`，MSVC 14.44.35207 |
-| Windows SDK | `10.0.26100.0` |
-| WebView2 Runtime | 158.0.4370.33（系统自带） |
-| Node | 22.23.2 |
-| 编译产物 | `src-tauri\target`（工程内，无需外部 CARGO_TARGET_DIR） |
+
+
+| 组件               | 位置 / 版本                                                          |
+| ---------------- | ---------------------------------------------------------------- |
+| Rust             | `D:\dev\.rust\rustup` + `D:\dev\.rust\cargo`，rustc/cargo 1.100.0 |
+| MSVC C++ 生成工具    | `D:\VS\BuildTools`，MSVC 14.44.35207                              |
+| Windows SDK      | `10.0.26100.0`                                                   |
+| WebView2 Runtime | 158.0.4370.33（系统自带）                                              |
+| Node             | 22.23.2                                                          |
+| 编译产物             | `src-tauri\target`（工程内，无需外部 CARGO\_TARGET\_DIR）                  |
 
 `D:\dev\.rust\cargo\bin` 已加入用户 PATH，新开终端可直接 `cargo -V`。
 
 ## 构建命令
 
-```powershell
-cd D:\dev\oa-desktop
+
+
+```
+cd D:\dev\ddsoft-oa-desktop
 pwsh -File .\tools\build.ps1          # release 构建 + NSIS 安装包，自动归档到 dist
 pwsh -File .\tools\build.ps1 -Dev     # 调试运行
 ```
 
 等价的原始命令：
 
-```powershell
+
+
+```
 $env:RUSTUP_HOME='D:\dev\.rust\rustup'
 $env:CARGO_HOME='D:\dev\.rust\cargo'
 $env:Path="D:\dev\.rust\cargo\bin;$env:Path"
@@ -166,23 +211,32 @@ npx tauri build
 
 ## 常驻托盘与开机自启
 
-- `WindowEvent::CloseRequested` 里 `api.prevent_close()` 后隐藏窗口；`win_close` 命令同样只做 `window.hide()`。所以 `✕`、`Alt+F4` 都只是收起窗口，进程继续跑（登录态、标签都在）。
-- 托盘由 `build_tray()` 构建（`TRAY_ID="oa-tray"`，图标取 `default_window_icon()`）：左键单击恢复窗口（`show + unminimize + set_focus + apply_layout`），右键菜单 `显示主窗口` / `开机自动启动`（勾选态取真实 `is_enabled()`）/ `退出`（`app.exit(0)`）。
-- 开机自启用 `tauri-plugin-autostart`（`Cargo.toml` 里 `tauri-plugin-autostart = "2"`），写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，**普通用户权限即可，不弹 UAC**。
-- 启动时带 `--autostart`（`AUTOSTART_ARG`）就不显示窗口，只驻留托盘。
-- 首次运行才默认 `enable()` 并写标记 `%APPDATA%\com.ddsoft.oa.desktop\autostart-seeded`；标记存在后完全尊重用户在托盘里的勾选状态（取消了不会下次又被打开）；若当前仍为开启状态则再 `enable()` 一次把路径刷新成当前 exe，解决换目录/换盘后自启失效。
-- 托盘图标常被 Windows 收进 `^` 隐藏图标区，属系统策略，不是程序没建托盘。
+
+
+* `WindowEvent::CloseRequested` 里 `api.prevent_close()` 后隐藏窗口；`win_close` 命令同样只做 `window.hide()`。所以 `✕`、`Alt+F4` 都只是收起窗口，进程继续跑（登录态、标签都在）。
+
+* 托盘由 `build_tray()` 构建（`TRAY_ID="oa-tray"`，图标取 `default_window_icon()`）：左键单击恢复窗口（`show + unminimize + set_focus + apply_layout`），右键菜单 `显示主窗口` / `开机自动启动`（勾选态取真实 `is_enabled()`）/ `退出`（`app.exit(0)`）。
+
+* 开机自启用 `tauri-plugin-autostart`（`Cargo.toml` 里 `tauri-plugin-autostart = "2"`），写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，**普通用户权限即可，不弹 UAC**。
+
+* 启动时带 `--autostart`（`AUTOSTART_ARG`）就不显示窗口，只驻留托盘。
+
+* 首次运行才默认 `enable()` 并写标记 `%APPDATA%\com.ddsoft.oa.desktop\autostart-seeded`；标记存在后完全尊重用户在托盘里的勾选状态（取消了不会下次又被打开）；若当前仍为开启状态则再 `enable()` 一次把路径刷新成当前 exe，解决换目录 / 换盘后自启失效。
+
+* 托盘图标常被 Windows 收进 `^` 隐藏图标区，属系统策略，不是程序没建托盘。
 
 ## 图标
 
-从 `D:\dev\oa-electron\build\icons\icon-1024.png` 出发：先由 `tools\round-icon.ps1` 套一层 26% 圆角 + 2% 留白的遮罩，得到 `tools\icon-rounded-1024.png`，再用它生成 `32x32.png`、`64x64.png`、`128x128.png`、`128x128@2x.png`(256)、`icon.png`(512)、`icon.ico`(16/24/32/48/64/256 多尺寸内嵌)。exe 图标、窗口图标、任务栏图标都用这套。
+从 `D:\dev\ddsoft-oa-electron\build\icons\icon-1024.png` 出发：先由 `tools\round-icon.ps1` 套一层 26% 圆角 + 2% 留白的遮罩，得到 `tools\icon-rounded-1024.png`，再用它生成 `32x32.png`、`64x64.png`、`128x128.png`、`128x128@2x.png`(256)、`icon.png`(512)、`icon.ico`(16/24/32/48/64/256 多尺寸内嵌)。exe 图标、窗口图标、任务栏图标都用这套。
 
 安装包 `setup.exe` 的图标是另一套资源，由 `tauri.conf.json` 的 `bundle.windows.nsis.installerIcon` 指向 `icons/icon.ico`；不配的话 setup.exe 会显示 NSIS 自带的通用图标。
 
 重新生成：
 
-```powershell
-pwsh -File .\tools\round-icon.ps1 -Source 'D:\dev\oa-electron\build\icons\icon-1024.png' -Out '.\tools\icon-rounded-1024.png'
+
+
+```
+pwsh -File .\tools\round-icon.ps1 -Source 'D:\dev\ddsoft-oa-electron\build\icons\icon-1024.png' -Out '.\tools\icon-rounded-1024.png'
 npx tauri icon '.\tools\icon-rounded-1024.png' -o src-tauri\icons
 Remove-Item src-tauri\icons\android,src-tauri\icons\ios -Recurse -Force -ErrorAction SilentlyContinue
 ```
@@ -191,13 +245,16 @@ Windows 会缓存旧图标，换完执行 `ie4uinit.exe -show` 刷新；仍不�
 
 ## 注意事项
 
-- 对外名称统一为 `DDSOFT办公`：`productName` 决定安装包/快捷方式/控制面板名，`WINDOW_TITLE` 决定任务栏文字，`build.ps1` 按 `productName` 把绿色版归档成 `DDSOFT办公.exe`。Cargo 包名仍是 `oa-desktop`（只影响编译中间产物名）。
-- 首次打包会下载 NSIS 到 `%LOCALAPPDATA%\tauri\NSIS`（已缓存，后续离线也能打）。
-- 构建日志里有一条 `__TAURI_BUNDLE_TYPE variable not found` 警告，属于 bundler 元数据提示，不影响安装包运行，只影响将来接入自动更新插件时的兼容性。
-- 图标由 `D:\dev\oa-electron\build\icons\icon-1024.png` 生成；若换回 180px 级小图，32×32 处白色笔画会偏细。
-- 安装包只支持 x64；要 32 位或 ARM64 需补对应 target 与签名配置。
-- C 盘只剩约 0.8GB，所以工程、工具链、编译产物全部落在 D 盘；为腾空间清空过 npm 下载缓存（可再生），未动任何业务与个人文件。
 
 
+* 对外名称统一为 `DDSOFT办公`：`productName` 决定安装包 / 快捷方式 / 控制面板名，`WINDOW_TITLE` 决定任务栏文字，`build.ps1` 按 `productName` 把绿色版归档成 `DDSOFT办公.exe`。Cargo 包名仍是 `oa-desktop`（只影响编译中间产物名）。
 
+* 首次打包会下载 NSIS 到 `%LOCALAPPDATA%\tauri\NSIS`（已缓存，后续离线也能打）。
 
+* 构建日志里有一条 `__TAURI_BUNDLE_TYPE variable not found` 警告，属于 bundler 元数据提示，不影响安装包运行，只影响将来接入自动更新插件时的兼容性。
+
+* 图标由 `D:\dev\ddsoft-oa-electron\build\icons\icon-1024.png` 生成；若换回 180px 级小图，32×32 处白色笔画会偏细。
+
+* 安装包只支持 x64；要 32 位或 ARM64 需补对应 target 与签名配置。
+
+* C 盘只剩约 0.8GB，所以工程、工具链、编译产物全部落在 D 盘；为腾空间清空过 npm 下载缓存（可再生），未动任何业务与个人文件。
