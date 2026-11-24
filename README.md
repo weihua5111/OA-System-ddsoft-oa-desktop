@@ -4,22 +4,70 @@
 
 工程位置：`D:\dev\oa-desktop`
 
-> 日常改配置、换图标、打包发布的完整操作步骤见 **[`使用指南.md`](./使用指南.md)**，本文只讲工程本身的结构与实现。
+> 日常改配置、换图标、打包发布的完整操作步骤见 **[`使用指南.md`](./使用指南.md)**；本文既是本仓库的工程说明，也是整套 DDSOFT 办公的产品入口与项目导航。
 
-## 直接使用
+## 项目导航
 
-| 文件 | 说明 |
-|---|---|
-| `dist\DDSOFT办公.exe` | 绿色版，双击即用（约 3MB，无需安装，依赖系统已有 WebView2） |
-| `dist\DDSOFT办公_0.1.0_x64-setup.exe` | NSIS 安装包（约 1MB，装到当前用户，带开始菜单/桌面快捷方式） |
+DDSOFT 办公由下面几个仓库组成，本仓库是其中之一（Tauri 2 桌面客户端），同时也是整套系统的导航入口。
+
+| 仓库 | 定位 | 技术栈 | 代码托管 |
+|---|---|---|---|
+| **oa-desktop**（本仓库） | Windows 桌面客户端：浏览器式多标签、页签右键菜单、主页下拉（后退 / 前进 / 刷新 / 清理全部缓存）、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2 | [GitHub](https://github.com/llm52283/oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop) |
+| **oa-web** | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理 | Vue 3 + Vite + TypeScript + Naive UI | [GitHub](https://github.com/llm52283/oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) |
+| **oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层 | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) |
+| **oa-electron** | 上一代桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心 | Electron 45 + Vue 3 + TypeScript + Vite 8 | [GitHub](https://github.com/llm52283/oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) |
+| **oa-office** | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx` | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0） | [GitCode](https://gitcode.com/chen-weihua/oa-office)（暂无 GitHub 镜像） |
+
+各仓库的调用关系：
+
+```text
+oa-web（前端后台）── iframe ──▶ oa-office / mini-office（文档预览与在线编辑）
+   │
+   └── REST + WebSocket ──▶ oa-service（Spring Boot + Flowable + PostgreSQL）
+
+oa-desktop / oa-electron（桌面外壳）── 加载 ──▶ oa-web 页面（http://113.250.182.194:9527）
+```
+
+> 以上仓库在 GitHub 上均为私有库，GitCode 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
+
+## 在线试用
+
+浏览器直接打开 **<http://113.250.182.194:9527/>** 即可体验完整的 OA（工作台、日程、即时通讯、流程审批等），不需要安装任何东西。登录账号请联系维护者分配，当前环境没有对外开放的测试账号。
+
+## 下载试用
+
+桌面客户端已经打包归档在 `dist/`，并随仓库一起提交，看完 README 直接点下载就能跑：
+
+| 文件 | 说明 | 下载 |
+|---|---|---|
+| `DDSOFT办公.exe` | 绿色版，约 3MB，双击即用，无需安装（依赖系统已有的 WebView2） | **[下载](dist/DDSOFT办公.exe)** |
+| `DDSOFT办公_0.1.0_x64-setup.exe` | NSIS 安装包，约 1MB，装到当前用户，带开始菜单 / 桌面快捷方式 | **[下载](dist/DDSOFT办公_0.1.0_x64-setup.exe)** |
+
+在仓库页面点 `Download` 即可拿到 exe；首次运行时 Windows SmartScreen 可能提示未知发布者，选「更多信息 → 仍要运行」即可（当前构建未做代码签名）。
 
 已实测：exe 启动后窗口标题为「DDSOFT办公」，WebView2 正常拉起并加载远端页面（1280×800，最小 1000×640，居中）。点 `✕` 不退出，收进托盘常驻；默认写入当前用户开机自启项。
+
+## 界面预览
+
+客户端里跑的是现有 OA 网页，下面是实际运行效果（每张图顶部那条 40px 工具栏和标签条由客户端自绘）。
+
+**企业工作台**：待办 / 已办 / 抄送 / 消息四项统计，日程与待办列表、通知公告、系统应用入口一屏排开。图中同时展示了标签页右键菜单——关闭本标签 / 关闭其他标签 / 关闭左侧标签 / 关闭右侧标签。
+
+![企业工作台](public/image/工作台页面.png)
+
+**日程管理**：月视图日历，个人日程、流程实例、节假日分别用绿 / 黄 / 红标出，左下是当天的议程清单。图中展开的是主页 `⌂` 右侧的向下箭头——后退、前进、刷新、清理全部缓存。
+
+![日程管理](public/image/日历首页.png)
+
+**即时通讯**：消息 / 通讯录 / 待办 / 工作台四个分区，会话区右侧是成员资料卡、工作动态和本月任务类别占比。
+
+![即时通讯](public/image/im沟通页.png)
 
 ## 目录结构
 
 ```
 D:\dev\oa-desktop\
-├─ dist/                         # 构建产物归档（exe + 安装包）
+├─ dist/                         # 构建产物归档（exe + 安装包），已纳入版本库，可直接下载
 ├─ package.json                  # 仅用于 @tauri-apps/cli（npm run dev / build）
 ├─ ui/index.html                 # 构建占位页（Tauri 要求 frontendDist 存在，运行时不用它）
 ├─ ui/chrome.html                # 顶部工具栏（40px）：⌂ + 下拉箭头 + 页签条 + 拖动区 + 最小化/最大化/关闭
@@ -60,6 +108,7 @@ window.add_child(WebviewBuilder::new(label, WebviewUrl::External(url)), (0,40), 
 - 没有系统标题栏：最小化/最大化/关闭是 `ui/chrome.html` 自绘的按钮（走 `win_*` 命令）；拖动和双击最大化用 Tauri 自带 `data-tauri-drag-region`，需要在 capability 里放 `core:window:allow-start-dragging` 和 `core:window:allow-internal-toggle-maximize`。
 - 需要 `tauri` crate 的 `unstable` feature（`Window::add_child` 被它门控），`Cargo.toml` 里已开。
 - 换服务端地址：只改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或启动时用 `OA_DESKTOP_URL` 覆盖。
+- 工具栏、标签条、页签右键菜单和主页下拉的实际样子见上方「界面预览」：前两张截图分别展开了标签右键菜单和 `⌂` 下拉。
 
 ## 新窗口（target="_blank" / window.open）
 
@@ -112,6 +161,8 @@ npx tauri build
 ```
 
 产物原始路径：`src-tauri\target\release\oa-desktop.exe`、`src-tauri\target\release\bundle\nsis\DDSOFT办公_0.1.0_x64-setup.exe`。首次全量编译约 7 分钟，改代码后二次构建约 30 秒。
+
+`dist/` 已纳入版本库（`.gitignore` 不再忽略该目录），重新构建后请把新版 exe 一并提交，README 里「下载试用」的链接才会指向最新版。
 
 ## 常驻托盘与开机自启
 
