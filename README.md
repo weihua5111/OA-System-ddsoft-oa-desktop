@@ -22,7 +22,7 @@ DDSOFT 办公是一套企业级「OA + 工作流 + 业务中台」产品族，�
 | **ddsoft-oa-web**     | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理                                                   | Vue 3 + Vite + TypeScript + Naive UI                            | [GitHub](https://github.com/llm52283/ddsoft-oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) · [Gitee](https://gitee.com/6436456/ddsoft-oa-web)                |
 | **ddsoft-oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层                               | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/ddsoft-oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) · [Gitee](https://gitee.com/6436456/ddsoft-oa-service)    |
 | **ddsoft-oa-electron**| 专门版桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心                                            | Electron 45 + Vue 3 + TypeScript + Vite 8                       | [GitHub](https://github.com/llm52283/ddsoft-oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) · [Gitee](https://gitee.com/6436456/ddsoft-oa-electron) |
-| **ddsoft-oa-office**  | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx`   | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0）                        | [GitHub](https://github.com/llm52283/oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office)                                                             |
+| **ddsoft-oa-office**  | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx`   | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0）                        | [GitHub](https://github.com/llm52283/oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office) · [Gitee](https://gitee.com/6436456/ddsoft-oa-office)                                                             |
 
 各仓库的调用关系：
 
@@ -36,7 +36,7 @@ oa-web（前端后台）── iframe ──▶ oa-office / mini-office（文档
 oa-desktop / oa-electron（桌面外壳）── 加载 ──▶ oa-web 页面（http://113.250.182.194:9527）
 ```
 
-> 以上仓库在 GitHub 上为私有库，GitCode / Gitee 上有对应镜像（`ddsoft-oa-office` 的 Gitee 镜像尚未创建）；没有权限时打开会提示 404，需要访问请联系维护者。
+> 以上仓库在 GitHub 上为私有库，GitCode / Gitee 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
 
 ## 在线试用
 
