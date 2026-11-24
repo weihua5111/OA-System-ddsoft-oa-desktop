@@ -16,7 +16,7 @@ DDSOFT 办公由下面几个仓库组成，本仓库是其中之一（Tauri 2 �
 | **oa-web** | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理 | Vue 3 + Vite + TypeScript + Naive UI | [GitHub](https://github.com/llm52283/oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) |
 | **oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层 | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) |
 | **oa-electron** | 上一代桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心 | Electron 45 + Vue 3 + TypeScript + Vite 8 | [GitHub](https://github.com/llm52283/oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) |
-| **oa-office** | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx` | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0） | [GitCode](https://gitcode.com/chen-weihua/oa-office)（暂无 GitHub 镜像） |
+| **oa-office** | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx` | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0） | [GitHub](https://github.com/llm52283/oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office) |
 
 各仓库的调用关系：
 
