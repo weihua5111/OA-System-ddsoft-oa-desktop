@@ -32,10 +32,14 @@ const TAB_EVENT: &str = "tabs:update";
 const MENU_LABEL: &str = "tabmenu";
 const MENU_W: f64 = 200.0;
 const MENU_H: f64 = 172.0;
-/// 主页右侧下拉（后退/前进/刷新/清缓存）也是一个独立透明小窗，标签 `navmenu`
+/// 主页右侧下拉（后退/前进/刷新/清缓存/技术支持）也是一个独立透明小窗，标签 `navmenu`
 const NAV_MENU_LABEL: &str = "navmenu";
 const NAV_MENU_W: f64 = 190.0;
-const NAV_MENU_H: f64 = 158.0;
+const NAV_MENU_H: f64 = 197.0;
+/// 「技术支持」说明窗口（与 OA 前端登录页弹框同款内容，独立本地窗口）
+const SUPPORT_LABEL: &str = "support";
+const SUPPORT_W: f64 = 760.0;
+const SUPPORT_H: f64 = 660.0;
 /// 托盘图标 id
 const TRAY_ID: &str = "oa-tray";
 /// 开机自启拉起应用时带的参数：带这个参数就只驻留托盘、不弹主窗口
@@ -683,11 +687,36 @@ fn nav_menu_action(app: AppHandle, action: String) {
             let _ = app.emit_to(EventTarget::webview(CHROME_LABEL), "nav:clearing", ());
             clear_all_cache(&app);
         }
+        "support" => open_support_window(&app),
         _ => {
             if let Some(main) = app.get_window(WINDOW_LABEL) {
                 let _ = main.set_focus();
             }
         }
+    }
+}
+
+/// 「技术支持」：打开随包发布的本地说明窗口（内容与 OA 前端登录页的同名弹框一致）。
+/// 已存在时只做显示与前置，不重复创建。
+fn open_support_window(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window(SUPPORT_LABEL) {
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+        return;
+    }
+
+    match WebviewWindowBuilder::new(app, SUPPORT_LABEL, WebviewUrl::App("support.html".into()))
+        .title("技术支持")
+        .inner_size(SUPPORT_W, SUPPORT_H)
+        .min_inner_size(560.0, 420.0)
+        .center()
+        .build()
+    {
+        Ok(win) => {
+            let _ = win.set_focus();
+        }
+        Err(err) => eprintln!("打开技术支持窗口失败: {err}"),
     }
 }
 
