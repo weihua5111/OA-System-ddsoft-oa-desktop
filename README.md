@@ -14,17 +14,17 @@
 
 ## 项目导航
 
-DDSOFT 办公是一套企业级「OA + 工作流 + 业务中台」产品族，由下面五个仓库组成，代码在 GitCode、GitHub、Gitee 三处同步托管，本仓库是其中之一（Tauri 2 桌面客户端），同时也是整套系统的导航入口。
+DDSOFT 办公是一套企业级「OA + 工作流 + 业务中台」产品族，由下面五个仓库组成，代码在 GitCode、GitHub 两处同步托管，本仓库是其中之一（Tauri 2 桌面客户端），同时也是整套系统的导航入口。
 
 
 
 | 仓库                  | 定位                                                                                  | 技术栈                                                             | 代码托管                                                                                                                                                               |
 | ------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **ddsoft-oa-desktop**（本仓库） | Windows 桌面客户端（可自行打包多平台，请看使用手册）：浏览器式多标签、页签右键菜单、主页下拉（后退 / 前进 / 刷新 / 清理全部缓存）、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2                                       | [GitHub](https://github.com/llm52283/ddsoft-oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop) · [Gitee](https://gitee.com/6436456/ddsoft-oa-desktop)    |
-| **ddsoft-oa-web**     | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理                                                   | Vue 3 + Vite + TypeScript + Naive UI                            | [GitHub](https://github.com/llm52283/ddsoft-oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) · [Gitee](https://gitee.com/6436456/ddsoft-oa-web)                |
-| **ddsoft-oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层                               | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/ddsoft-oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) · [Gitee](https://gitee.com/6436456/ddsoft-oa-service)    |
-| **ddsoft-oa-electron**| 专门版桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心                                            | Electron 45 + Vue 3 + TypeScript + Vite 8                       | [GitHub](https://github.com/llm52283/ddsoft-oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) · [Gitee](https://gitee.com/6436456/ddsoft-oa-electron) |
-| **ddsoft-oa-office**  | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx`   | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0）                        | [GitHub](https://github.com/llm52283/ddsoft-oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office) · [Gitee](https://gitee.com/6436456/ddsoft-oa-office)                                                             |
+| **ddsoft-oa-desktop**（本仓库） | Windows 桌面客户端（可自行打包多平台，请看使用手册）：浏览器式多标签、页签右键菜单、主页下拉（后退 / 前进 / 刷新 / 清理全部缓存）、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2                                       | [GitHub](https://github.com/llm52283/ddsoft-oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop)    |
+| **ddsoft-oa-web**     | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理                                                   | Vue 3 + Vite + TypeScript + Naive UI                            | [GitHub](https://github.com/llm52283/ddsoft-oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web)                |
+| **ddsoft-oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层                               | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/ddsoft-oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service)    |
+| **ddsoft-oa-electron**| 专门版桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心                                            | Electron 45 + Vue 3 + TypeScript + Vite 8                       | [GitHub](https://github.com/llm52283/ddsoft-oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) |
+| **ddsoft-oa-office**  | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx`   | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0）                        | [GitHub](https://github.com/llm52283/ddsoft-oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office)                                                             |
 
 各仓库的调用关系：
 
@@ -38,7 +38,7 @@ oa-web（前端后台）── iframe ──▶ oa-office / mini-office（文档
 oa-desktop / oa-electron（桌面外壳）── 加载 ──▶ oa-web 页面（http://113.250.182.194:9527）
 ```
 
-> 以上仓库在 GitHub 上为私有库，GitCode / Gitee 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
+> 以上仓库在 GitHub 上为私有库，GitCode 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
 
 ## 在线试用
 
@@ -386,6 +386,7 @@ QQ 群扫码加入。**每人最多加 2 个群，多加会被移出**，请按�
 | 微信支付 | 支付宝 |
 | --- | --- |
 | <img src="public/qr/tip-wechat.png" width="240" alt="微信支付赞赏码"> | <img src="public/qr/tip-alipay.png" width="240" alt="支付宝赞赏码"> |
+
 
 
 
