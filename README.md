@@ -207,7 +207,7 @@ window.add_child(WebviewBuilder::new(label, WebviewUrl::External(url)), (0,40), 
 
 * 工具栏只保留一个主页 `⌂`，右侧紧跟一个向下箭头：下拉里是 `后退 / 前进 / 刷新 / 技术支持 / 清理全部缓存 / 配置主页`。下拉是独立透明小窗 `navmenu`（`ui/navmenu.html`），因此不受 40px 高度限制，样式完全自绘。
 
-* `配置主页` 打开本地小窗 `ui/home.html`：填地址后点保存，地址写进 `app_config_dir/home-url.txt`（和浏览数据无关，清缓存不会丢），`⌂`、新标签页、清缓存后的落地页都改用它；点「恢复默认主页」删掉这个文件即回到 `DEFAULT_URL`。优先级是 环境变量 `OA_DESKTOP_URL` > 自定义主页 > `DEFAULT_URL`。
+* `配置主页` 打开本地小窗 `ui/home.html`：填地址后点保存，地址写进 `app_config_dir/home-url.txt`（和浏览数据无关，清缓存不会丢），`⌂`、新标签页、清缓存后的落地页都改用它；点「恢复默认主页」删掉这个文件即回到 `DEFAULT_URL`。优先级是 自定义主页 > 环境变量 `OA_DESKTOP_URL` > `DEFAULT_URL`，即配了就用配置、没配才回落到默认。
 
 * `清理全部缓存` 点一次即执行：`clear_all_cache()` 对当前 profile 调 `Webview::clear_all_browsing_data()`（WebView2 `ICoreWebView2Profile2::ClearBrowsingDataAll`），清 HTTP 缓存、Cookie、localStorage、IndexedDB、Service Worker 等，等 1.8s 让磁盘落盘后再收成一个标签回到当前主页（`配置主页` 设过的地址优先）。
 
@@ -215,7 +215,7 @@ window.add_child(WebviewBuilder::new(label, WebviewUrl::External(url)), (0,40), 
 
 * 需要 `tauri` crate 的 `unstable` feature（`Window::add_child` 被它门控），`Cargo.toml` 里已开。
 
-* 换服务端地址：日常用主页下拉的 `配置主页` 临时改；要改发行版默认值就改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或用启动参数 `OA_DESKTOP_URL` 覆盖（优先级最高）。
+* 换服务端地址：日常用主页下拉的 `配置主页` 临时改；要改发行版默认值就改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或用启动参数 `OA_DESKTOP_URL` 覆盖（没配自定义主页时生效）。
 
 * 工具栏、标签条、页签右键菜单和主页下拉的实际样子见上方「界面预览」：前两张截图分别展开了标签右键菜单和 `⌂` 下拉。
 

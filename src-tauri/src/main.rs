@@ -329,12 +329,13 @@ fn saved_home(app: &AppHandle) -> Option<Url> {
     normalize_url(&raw)
 }
 
-/// 当前生效的主页，优先级：环境变量（联调换服）> 自定义主页 > 内置默认地址
+/// 当前生效的主页，优先级：自定义主页（配置主页里保存的）> 启动参数 OA_DESKTOP_URL（联调换服）> 内置默认地址。
+/// 也就是说：配了就一定用配置，没配才回落到默认。
 fn resolve_home(app: &AppHandle) -> Url {
-    if let Some(url) = std::env::var(URL_ENV).ok().and_then(|raw| normalize_url(&raw)) {
+    if let Some(url) = saved_home(app) {
         return url;
     }
-    if let Some(url) = saved_home(app) {
+    if let Some(url) = std::env::var(URL_ENV).ok().and_then(|raw| normalize_url(&raw)) {
         return url;
     }
     DEFAULT_URL.parse().expect("DEFAULT_URL 不是合法地址")
@@ -778,16 +779,18 @@ struct HomeInfo {
     saved: Option<String>,
     /// 内置默认地址
     default_url: String,
-    /// 是否被启动参数 OA_DESKTOP_URL 指定（联调换服时自定义主页不生效）
+    /// 是否没配置过、当前地址来自启动参数 OA_DESKTOP_URL（联调换服），页面据此给一句来源提示
     env_locked: bool,
 }
 
 fn home_info(app: &AppHandle) -> HomeInfo {
+    let saved = saved_home(app);
     HomeInfo {
         current: resolve_home(app).to_string(),
-        saved: saved_home(app).map(|url| url.to_string()),
+        // 没配置时地址可能来自启动参数（联调换服），此时给页面一句来源提示
+        env_locked: saved.is_none() && std::env::var(URL_ENV).is_ok(),
+        saved: saved.map(|url| url.to_string()),
         default_url: DEFAULT_URL.to_string(),
-        env_locked: std::env::var(URL_ENV).is_ok(),
     }
 }
 
@@ -800,18 +803,27 @@ fn open_home_window(app: &AppHandle) {
         return;
     }
 
-    match WebviewWindowBuilder::new(app, HOME_LABEL, WebviewUrl::App("home.html".into()))
-        .title("配置主页")
-        .inner_size(HOME_W, HOME_H)
-        .resizable(false)
-        .center()
-        .build()
-    {
-        Ok(win) => {
-            let _ = win.set_focus();
+    // 20261127-chenweihua：不能在 IPC 命令线程里同步建 WebView2 窗口，否则会踩到
+    // wry 在 Windows 上的重入死锁（窗口壳出来了、页面却停在空白）。和 create_tab 一样另起线程。
+    let app = app.clone();
+    std::thread::spawn(move || {
+        match WebviewWindowBuilder::new(&app, HOME_LABEL, WebviewUrl::App("home.html".into()))
+            .title("配置主页")
+            .inner_size(HOME_W, HOME_H)
+            .resizable(false)
+            .center()
+            // 页面是否真的加载起来不好在黑窗口里看，开 OA_DESKTOP_LOG=1 时记一笔，便于排查白屏
+            .on_page_load(|_win, payload| {
+                trace(&format!("homecfg page_load {}", payload.url()));
+            })
+            .build()
+        {
+            Ok(win) => {
+                let _ = win.set_focus();
+            }
+            Err(err) => eprintln!("打开配置主页窗口失败: {err}"),
         }
-        Err(err) => eprintln!("打开配置主页窗口失败: {err}"),
-    }
+    });
 }
 
 /// 读当前主页配置（窗口打开时先调它回填输入框）
