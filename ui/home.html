@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>配置主页</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    padding: 16px;
+    background: #f5f7fa;
+    font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #1f2329;
+  }
+  .card {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #e5e6eb;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(29, 33, 41, .06);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .cur { margin-top: 6px; font-size: 12.5px; color: #86909c; word-break: break-all; }
+  .cur b { color: #1f2329; font-weight: 600; }
+  .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-size: 11.5px;
+    background: #f2f3f5; color: #86909c; }
+  .tag.custom { background: #e8f0ff; color: #165dff; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  label { flex: 0 0 auto; color: #4e5969; }
+  input {
+    flex: 1 1 auto; height: 32px; min-width: 0; padding: 0 10px;
+    border: 1px solid #d9dce1; border-radius: 6px; background: #fff;
+    font: inherit; font-size: 12.5px; color: #1f2329; outline: none;
+  }
+  input:focus { border-color: #165dff; box-shadow: 0 0 0 2px rgba(22, 93, 255, .12); }
+  button {
+    flex: 0 0 auto; height: 32px; padding: 0 14px; border: 0; border-radius: 6px;
+    font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  button.primary { background: #165dff; color: #fff; }
+  button.primary:hover { background: #0e4ee0; }
+  button.primary:disabled { opacity: .6; cursor: default; }
+  button.ghost { background: #f2f3f5; color: #1f2329; }
+  button.ghost:hover { background: #e9ebef; }
+  .hint { margin-top: 10px; min-height: 18px; font-size: 12.5px; color: #86909c; }
+  .hint.ok { color: #00a870; }
+  .hint.err { color: #d4380d; }
+  .foot { margin-top: auto; padding-top: 10px; border-top: 1px solid #eef0f3; color: #86909c; font-size: 12px; }
+  .foot p { margin: 0 0 4px; }
+  .foot .warn { color: #d4380d; }
+  .foot .warn.hide { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>配置主页</h1>
+    <div class="cur">当前生效：<b id="current">—</b><span class="tag" id="tag">默认</span></div>
+
+    <div class="row">
+      <label for="url">主页地址</label>
+      <input id="url" type="text" spellcheck="false" autocomplete="off" />
+      <button class="primary" id="save">保存</button>
+    </div>
+    <div class="hint" id="hint">保存后点工具栏 ⌂ 即打开这个地址，新开的标签页也用它。</div>
+
+    <div class="foot">
+      <p class="warn hide" id="envWarn">当前主页由启动参数 OA_DESKTOP_URL 指定，自定义主页暂不生效。</p>
+      <p>「恢复默认」只删掉本机保存的地址，不影响浏览数据。</p>
+      <p><button class="ghost" id="clear">恢复默认主页</button></p>
+    </div>
+  </div>
+
+<script>
+(async () => {
+  const { invoke } = window.__TAURI__.core;
+
+  const input = document.getElementById('url');
+  const current = document.getElementById('current');
+  const tag = document.getElementById('tag');
+  const hint = document.getElementById('hint');
+  const envWarn = document.getElementById('envWarn');
+  const save = document.getElementById('save');
+  const clear = document.getElementById('clear');
+  let busy = false;
+
+  /** 提示行：cls 取 ''（灰）/'ok'/'err' */
+  function tell(text, cls) {
+    hint.textContent = text;
+    hint.className = 'hint' + (cls ? ' ' + cls : '');
+  }
+
+  /** 按后端返回的状态刷新：当前生效地址、来源标记、输入框（只回填已保存的自定义地址） */
+  function paint(info) {
+    current.textContent = info.current;
+    tag.textContent = info.saved ? '自定义' : '默认';
+    tag.className = 'tag' + (info.saved ? ' custom' : '');
+    input.value = info.saved || '';
+    input.placeholder = info.default_url;
+    envWarn.className = 'warn' + (info.env_locked ? '' : ' hide');
+  }
+
+  async function run(fn, okText) {
+    if (busy) return;
+    busy = true;
+    save.disabled = true;
+    try {
+      paint(await fn());
+      tell(okText, 'ok');
+    } catch (err) {
+      // 后端的 Err 会以字符串形式 reject，直接显示给用户
+      tell(typeof err === 'string' ? err : String(err), 'err');
+    } finally {
+      busy = false;
+      save.disabled = false;
+    }
+  }
+
+  save.addEventListener('click', () => {
+    const url = input.value.trim();
+    if (!url) {
+      tell('请先填写主页地址', 'err');
+      input.focus();
+      return;
+    }
+    run(() => invoke('home_config_set', { url }), '已保存，点工具栏 ⌂ 打开新主页');
+  });
+
+  clear.addEventListener('click', () => {
+    run(() => invoke('home_config_clear'), '已恢复默认主页');
+  });
+
+  // 回车等同点保存，少一次鼠标移动
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') save.click();
+  });
+
+  paint(await invoke('home_config_get'));
+})();
+</script>
+</body>
+</html>

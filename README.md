@@ -166,7 +166,8 @@ D:\dev\ddsoft-oa-desktop\
 ├─ package.json                  # 仅用于 @tauri-apps/cli（npm run dev / build）
 ├─ ui/index.html                 # 构建占位页（Tauri 要求 frontendDist 存在，运行时不用它）
 ├─ ui/chrome.html                # 顶部工具栏（40px）：⌂ + 下拉箭头 + 页签条 + 拖动区 + 最小化/最大化/关闭
-├─ ui/navmenu.html               # 主页右侧下拉（后退/前进/刷新/清理全部缓存），透明小窗里的圆角卡片
+├─ ui/navmenu.html               # 主页右侧下拉（后退/前进/刷新/技术支持/清理全部缓存/配置主页），透明小窗里的圆角卡片
+├─ ui/home.html                  # 配置主页窗口（临时把 ⌂ 的主页换成别的地址，也可清除回默认）
 ├─ ui/menu.html                  # 页签右键菜单（透明小窗里的圆角卡片）
 ├─ tools/round-icon.ps1          # 给图标套圆角遮罩，生成 icon-rounded-1024.png 母版
 ├─ tools/make-icons.ps1          # 从单张 PNG 生成整套图标（也可用 npx tauri icon）
@@ -202,17 +203,19 @@ window.add_child(WebviewBuilder::new(label, WebviewUrl::External(url)), (0,40), 
 
 * `apply_layout()` 负责排版：活动标签铺满内容区并 `show()`，其余 `hide()` + 移到 `(-10000,-10000)` 并缩到 1×1，确保隐藏后不会盖住活动页（WebView2 单靠 `SetIsVisible(false)` 偶发不生效）。
 
-* 工具栏用 `window.__TAURI__.core.invoke` 调 Rust 命令：`tabs_snapshot` / `new_tab` / `switch_tab` / `close_tab` / `go_home` / `nav_menu` / `nav_menu_action` / `tab_menu` / `tab_menu_action` / `win_minimize` / `win_toggle_max` / `win_close`；Rust 侧通过 `emit_to("chrome", "tabs:update")` 把标签列表推回工具栏。
+* 工具栏用 `window.__TAURI__.core.invoke` 调 Rust 命令：`tabs_snapshot` / `new_tab` / `switch_tab` / `close_tab` / `go_home` / `nav_menu` / `nav_menu_action` / `tab_menu` / `tab_menu_action` / `home_config_get` / `home_config_set` / `home_config_clear` / `win_minimize` / `win_toggle_max` / `win_close`；Rust 侧通过 `emit_to("chrome", "tabs:update")` 把标签列表推回工具栏。
 
-* 工具栏只保留一个主页 `⌂`，右侧紧跟一个向下箭头：下拉里是 `后退 / 前进 / 刷新 / 清理全部缓存`。下拉是独立透明小窗 `navmenu`（`ui/navmenu.html`），因此不受 40px 高度限制，样式完全自绘。
+* 工具栏只保留一个主页 `⌂`，右侧紧跟一个向下箭头：下拉里是 `后退 / 前进 / 刷新 / 技术支持 / 清理全部缓存 / 配置主页`。下拉是独立透明小窗 `navmenu`（`ui/navmenu.html`），因此不受 40px 高度限制，样式完全自绘。
 
-* `清理全部缓存` 点一次即执行：`clear_all_cache()` 对当前 profile 调 `Webview::clear_all_browsing_data()`（WebView2 `ICoreWebView2Profile2::ClearBrowsingDataAll`），清 HTTP 缓存、Cookie、localStorage、IndexedDB、Service Worker 等，等 1.8s 让磁盘落盘后再收成一个标签回到 `DEFAULT_URL`。
+* `配置主页` 打开本地小窗 `ui/home.html`：填地址后点保存，地址写进 `app_config_dir/home-url.txt`（和浏览数据无关，清缓存不会丢），`⌂`、新标签页、清缓存后的落地页都改用它；点「恢复默认主页」删掉这个文件即回到 `DEFAULT_URL`。优先级是 环境变量 `OA_DESKTOP_URL` > 自定义主页 > `DEFAULT_URL`。
+
+* `清理全部缓存` 点一次即执行：`clear_all_cache()` 对当前 profile 调 `Webview::clear_all_browsing_data()`（WebView2 `ICoreWebView2Profile2::ClearBrowsingDataAll`），清 HTTP 缓存、Cookie、localStorage、IndexedDB、Service Worker 等，等 1.8s 让磁盘落盘后再收成一个标签回到当前主页（`配置主页` 设过的地址优先）。
 
 * 没有系统标题栏：最小化 / 最大化 / 关闭是 `ui/chrome.html` 自绘的按钮（走 `win_*` 命令）；拖动和双击最大化用 Tauri 自带 `data-tauri-drag-region`，需要在 capability 里放 `core:window:allow-start-dragging` 和 `core:window:allow-internal-toggle-maximize`。
 
 * 需要 `tauri` crate 的 `unstable` feature（`Window::add_child` 被它门控），`Cargo.toml` 里已开。
 
-* 换服务端地址：只改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或启动时用 `OA_DESKTOP_URL` 覆盖。
+* 换服务端地址：日常用主页下拉的 `配置主页` 临时改；要改发行版默认值就改 `src-tauri/src/main.rs` 的 `DEFAULT_URL` 一行，或用启动参数 `OA_DESKTOP_URL` 覆盖（优先级最高）。
 
 * 工具栏、标签条、页签右键菜单和主页下拉的实际样子见上方「界面预览」：前两张截图分别展开了标签右键菜单和 `⌂` 下拉。
 

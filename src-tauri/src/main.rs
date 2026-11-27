@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 
@@ -32,14 +33,21 @@ const TAB_EVENT: &str = "tabs:update";
 const MENU_LABEL: &str = "tabmenu";
 const MENU_W: f64 = 200.0;
 const MENU_H: f64 = 172.0;
-/// 主页右侧下拉（后退/前进/刷新/清缓存/技术支持）也是一个独立透明小窗，标签 `navmenu`
+/// 主页右侧下拉（后退/前进/刷新/技术支持/清缓存/配置主页）也是一个独立透明小窗，标签 `navmenu`
 const NAV_MENU_LABEL: &str = "navmenu";
 const NAV_MENU_W: f64 = 190.0;
-const NAV_MENU_H: f64 = 197.0;
+/// 下拉高度按 HTML 内容算：6 个 30px 菜单项 + 4 条 9px 分隔线 + body 上下 8px + 卡片上下 6px + 卡片 1px 边框 = 246
+const NAV_MENU_H: f64 = 246.0;
 /// 「技术支持」说明窗口（与 OA 前端登录页弹框同款内容，独立本地窗口）
 const SUPPORT_LABEL: &str = "support";
 const SUPPORT_W: f64 = 760.0;
 const SUPPORT_H: f64 = 660.0;
+/// 「配置主页」窗口（本地页，临时把工具栏 ⌂ 打开的主页换成别的地址，也可以清除回默认）
+const HOME_LABEL: &str = "homecfg";
+const HOME_W: f64 = 520.0;
+const HOME_H: f64 = 300.0;
+/// 自定义主页落盘文件名：放在 app_config_dir，和浏览数据无关，清缓存不会丢
+const HOME_FILE: &str = "home-url.txt";
 /// 托盘图标 id
 const TRAY_ID: &str = "oa-tray";
 /// 开机自启拉起应用时带的参数：带这个参数就只驻留托盘、不弹主窗口
@@ -105,6 +113,9 @@ fn main() {
             reload_active,
             nav_menu,
             nav_menu_action,
+            home_config_get,
+            home_config_set,
+            home_config_clear,
             win_minimize,
             win_toggle_max,
             win_close
@@ -129,7 +140,7 @@ fn main() {
                 LogicalSize::new(1280.0, TOOLBAR_H),
             )?;
 
-            create_tab(&handle, resolve_start_url(), true);
+            create_tab(&handle, resolve_home(&handle), true);
             apply_layout(&handle);
 
             // 两个自绘弹出菜单：页签右键菜单、主页右侧导航下拉。
@@ -290,12 +301,6 @@ fn show_main_window(app: &AppHandle) {
     }
 }
 
-fn resolve_start_url() -> Url {
-    let raw = std::env::var(URL_ENV).unwrap_or_else(|_| DEFAULT_URL.to_string());
-    raw.parse()
-        .unwrap_or_else(|_| DEFAULT_URL.parse().expect("DEFAULT_URL 不是合法地址"))
-}
-
 /// 地址栏输入容错：没写协议头就按 http 处理
 fn normalize_url(raw: &str) -> Option<Url> {
     let trimmed = raw.trim();
@@ -308,6 +313,31 @@ fn normalize_url(raw: &str) -> Option<Url> {
         format!("http://{trimmed}")
     };
     candidate.parse().ok()
+}
+
+/// 自定义主页的落盘位置（app_config_dir 下的小文本文件）
+fn home_file(app: &AppHandle) -> Option<PathBuf> {
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|dir| dir.join(HOME_FILE))
+}
+
+/// 读「配置主页」里保存的地址；没配过、文件读不到、内容不是合法地址都当作没配
+fn saved_home(app: &AppHandle) -> Option<Url> {
+    let raw = std::fs::read_to_string(home_file(app)?).ok()?;
+    normalize_url(&raw)
+}
+
+/// 当前生效的主页，优先级：环境变量（联调换服）> 自定义主页 > 内置默认地址
+fn resolve_home(app: &AppHandle) -> Url {
+    if let Some(url) = std::env::var(URL_ENV).ok().and_then(|raw| normalize_url(&raw)) {
+        return url;
+    }
+    if let Some(url) = saved_home(app) {
+        return url;
+    }
+    DEFAULT_URL.parse().expect("DEFAULT_URL 不是合法地址")
 }
 
 /// 是不是空白地址（window.open('') / window.open('about:blank') 这类）。
@@ -505,10 +535,11 @@ fn tabs_snapshot(app: AppHandle) -> Vec<TabInfo> {
 #[tauri::command]
 fn new_tab(app: AppHandle, url: Option<String>) {
     trace(&format!("cmd new_tab {:?}", url));
+    let fallback = resolve_home(&app);
     let target = url
         .as_deref()
         .and_then(normalize_url)
-        .unwrap_or_else(resolve_start_url);
+        .unwrap_or(fallback);
     // 建 webview 必须在别的线程做：直接在 IPC 命令线程里 add_child 会死锁
     std::thread::spawn(move || {
         create_tab(&app, target, true);
@@ -589,7 +620,7 @@ fn close_tabs(app: &AppHandle, labels: &[String]) {
         // 全部关完时留一个默认页，避免只剩空白窗
         let app = app.clone();
         std::thread::spawn(move || {
-            create_tab(&app, resolve_start_url(), true);
+            create_tab(&app, resolve_home(&app), true);
         });
         return;
     }
@@ -667,7 +698,7 @@ fn tab_menu(app: AppHandle, label: String, x: f64, y: f64) {
     show_popup(&app, MENU_LABEL, MENU_W, MENU_H, x, y, 6.0, true);
 }
 
-/// 主页右侧的向下箭头：弹出「后退 / 前进 / 刷新 / 清理全部缓存」
+/// 主页右侧的向下箭头：弹出「后退 / 前进 / 刷新 / 技术支持 / 清理全部缓存 / 配置主页」
 #[tauri::command]
 fn nav_menu(app: AppHandle, x: f64, y: f64) {
     trace(&format!("cmd nav_menu at {x},{y}"));
@@ -703,6 +734,7 @@ fn nav_menu_action(app: AppHandle, action: String) {
             clear_all_cache(&app);
         }
         "support" => open_support_window(&app),
+        "home" => open_home_window(&app),
         _ => {
             if let Some(main) = app.get_window(WINDOW_LABEL) {
                 let _ = main.set_focus();
@@ -733,6 +765,87 @@ fn open_support_window(app: &AppHandle) {
         }
         Err(err) => eprintln!("打开技术支持窗口失败: {err}"),
     }
+}
+
+// —— 配置主页 ——
+
+/// 主页配置窗口读写的状态，页面据此显示「当前生效 / 已保存 / 默认值」
+#[derive(Serialize, Clone)]
+struct HomeInfo {
+    /// 当前生效的主页地址（可能是环境变量、自定义配置或内置默认）
+    current: String,
+    /// 已保存的自定义主页；没配过就是 None
+    saved: Option<String>,
+    /// 内置默认地址
+    default_url: String,
+    /// 是否被启动参数 OA_DESKTOP_URL 指定（联调换服时自定义主页不生效）
+    env_locked: bool,
+}
+
+fn home_info(app: &AppHandle) -> HomeInfo {
+    HomeInfo {
+        current: resolve_home(app).to_string(),
+        saved: saved_home(app).map(|url| url.to_string()),
+        default_url: DEFAULT_URL.to_string(),
+        env_locked: std::env::var(URL_ENV).is_ok(),
+    }
+}
+
+/// 「配置主页」窗口：已存在时只做显示与前置，不重复创建
+fn open_home_window(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window(HOME_LABEL) {
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+        return;
+    }
+
+    match WebviewWindowBuilder::new(app, HOME_LABEL, WebviewUrl::App("home.html".into()))
+        .title("配置主页")
+        .inner_size(HOME_W, HOME_H)
+        .resizable(false)
+        .center()
+        .build()
+    {
+        Ok(win) => {
+            let _ = win.set_focus();
+        }
+        Err(err) => eprintln!("打开配置主页窗口失败: {err}"),
+    }
+}
+
+/// 读当前主页配置（窗口打开时先调它回填输入框）
+#[tauri::command]
+fn home_config_get(app: AppHandle) -> HomeInfo {
+    home_info(&app)
+}
+
+/// 保存自定义主页：地址不合法就原样返回错误文案，不落盘
+#[tauri::command]
+fn home_config_set(app: AppHandle, url: String) -> Result<HomeInfo, String> {
+    let parsed = normalize_url(&url).ok_or_else(|| {
+        "地址格式不正确，请填完整地址，例如 http://oa.example.com".to_string()
+    })?;
+    let path = home_file(&app).ok_or_else(|| "找不到应用的配置目录".to_string())?;
+    if let Some(dir) = path.parent() {
+        if let Err(err) = std::fs::create_dir_all(dir) {
+            return Err(format!("创建配置目录失败：{err}"));
+        }
+    }
+    std::fs::write(&path, parsed.as_str()).map_err(|err| format!("保存失败：{err}"))?;
+    trace(&format!("home_config_set -> {parsed}"));
+    Ok(home_info(&app))
+}
+
+/// 清除自定义主页：删掉落盘文件，主页回到默认地址（环境变量优先级仍然最高）
+#[tauri::command]
+fn home_config_clear(app: AppHandle) -> HomeInfo {
+    if let Some(path) = home_file(&app) {
+        // 文件本来就不存在也算清除成功，不必区分
+        let _ = std::fs::remove_file(path);
+    }
+    trace("home_config_clear");
+    home_info(&app)
 }
 
 /// 菜单里选了一项（或按 Esc 取消）
@@ -799,7 +912,7 @@ fn navigate(app: AppHandle, url: String) {
 #[tauri::command]
 fn go_home(app: AppHandle) {
     if let Some(webview) = active_webview(&app) {
-        let _ = webview.navigate(resolve_start_url());
+        let _ = webview.navigate(resolve_home(&app));
     }
 }
 
@@ -878,19 +991,19 @@ fn reset_to_home(app: &AppHandle) {
     {
         let mut tabs = shell.tabs.lock().unwrap();
         tabs.retain(|tab| tab.label == keep_label);
+        // 标签条上的地址/标题跟着当前主页走（可能是「配置主页」里设的地址）
+        let home = resolve_home(app);
+        let host = home.host_str().unwrap_or("主页").to_string();
         if let Some(tab) = tabs.first_mut() {
-            tab.url = DEFAULT_URL.to_string();
-            tab.title = Url::parse(DEFAULT_URL)
-                .ok()
-                .and_then(|url| url.host_str().map(|host| host.to_string()))
-                .unwrap_or_else(|| "主页".to_string());
+            tab.url = home.to_string();
+            tab.title = host;
         }
     }
 
     *shell.active.lock().unwrap() = Some(keep_label);
     apply_layout(app);
     broadcast(app);
-    let _ = keep_webview.navigate(resolve_start_url());
+    let _ = keep_webview.navigate(resolve_home(app));
 }
 
 // —— 无边框窗口的三个系统按钮 + 拖动 ——
