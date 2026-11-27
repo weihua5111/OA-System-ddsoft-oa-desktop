@@ -310,6 +310,13 @@ fn normalize_url(raw: &str) -> Option<Url> {
     candidate.parse().ok()
 }
 
+/// 是不是空白地址（window.open('') / window.open('about:blank') 这类）。
+/// 这种新窗口请求只会得到一个永远空白的标签页：壳拒掉原请求后网页拿不到窗口句柄，
+/// 没法再往里写内容或赋地址，所以干脆不建标签。
+fn is_blank_url(url: &Url) -> bool {
+    url.as_str().is_empty() || url.scheme() == "about"
+}
+
 fn snapshot(app: &AppHandle) -> Vec<TabInfo> {
     let shell = app.state::<Shell>();
     let active = shell.active.lock().unwrap().clone();
@@ -400,6 +407,14 @@ fn create_tab(app: &AppHandle, url: Url, activate: bool) -> Option<String> {
         // 网页里 target="_blank" / window.open 一律在本窗口开成新标签
         .on_new_window(move |target, _features: NewWindowFeatures| {
             trace(&format!("on_new_window -> {target}"));
+            // 20261127-chenweihua：空白地址的请求不建标签页，直接拒掉。
+            // 原因：壳对原请求一律回 Deny（见下），网页里的 window.open 拿到的是 null，
+            // 后续无论「赋地址」还是「document.write 往新窗口写内容」都落不到这个标签上，
+            // 建出来只会留下一个永远空白的垃圾标签。真正的新窗口内容由网页直接开目标地址实现。
+            if is_blank_url(&target) {
+                trace("on_new_window: 空白地址，跳过建标签");
+                return NewWindowResponse::Deny;
+            }
             let app = popup_app.clone();
             // 在 WebView2 事件回调里同步建 webview 会死锁，改到独立线程
             std::thread::spawn(move || {
