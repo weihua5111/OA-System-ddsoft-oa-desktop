@@ -744,7 +744,14 @@ fn nav_menu_action(app: AppHandle, action: String) {
     }
 }
 
-/// 「技术支持」：打开随包发布的本地说明窗口（内容与 OA 前端登录页的同名弹框一致）。
+/// 【许可强制标识 · LICENSE 第 2 条】「技术支持」：打开随包发布的本地说明窗口。
+///
+/// 左上角主页下拉里的「技术支持」项与本窗口，是《思软开放许可协议 1.0》唯一的许可条件。
+/// 没有可关闭的配置项：菜单项在 ui/navmenu.html 里写死，本函数是它的唯一实现，
+/// 窗口内容是 ui/support.html。删除入口、删除本函数、或让点击无响应，均属移除标识；
+/// 确需移除须依 LICENSE 第 2.6 条取得书面授权（桌面版：一般纳税人 800 元／主体／年，
+/// 小规模纳税人 500 元／主体／年）。
+///
 /// 已存在时只做显示与前置，不重复创建。
 fn open_support_window(app: &AppHandle) {
     if let Some(win) = app.get_webview_window(SUPPORT_LABEL) {
