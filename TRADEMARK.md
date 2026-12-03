@@ -51,5 +51,5 @@
 
 ## 六、联系方式
 
-- 名称使用咨询 / 移除授权：18826425029@qq.com
+- 名称使用咨询 / 移除授权：czyweihua@vip.qq.com
 - 源码仓库：https://gitcode.com/chen-weihua/oa-desktop

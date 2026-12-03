@@ -49,7 +49,7 @@ Upstream components included in the Software (Tauri, WebView2, the Rust crate ec
 - **(a) Position**: top-left of the main window toolbar, inside the dropdown to the right of the "Home" button, immediately after "Refresh" and before "Clear All Cache";
 - **(b) Visibility**: when the dropdown opens, the Entry must be fully visible and clickable; it must not become invisible or unclickable due to menu height, scrolling, styling, scaling, full screen or tray mode;
 - **(c) Click behaviour**: clicking must open the bundled local "Technical Support" window; it must not be turned into a no-op, a redirect to an unrelated page, or other content;
-- **(d) Window content**: at minimum the repository `https://gitcode.com/chen-weihua/oa-desktop`; the copyright holder "Guangdong SiRuan Information Technology Co., Ltd."; the license name "SiRuan Open License 1.0" and its SPDX identifier; the contact e-mail `18826425029@qq.com`; and the statement that removal requires written authorisation.
+- **(d) Window content**: at minimum the repository `https://gitcode.com/chen-weihua/oa-desktop`; the copyright holder "Guangdong SiRuan Information Technology Co., Ltd."; the license name "SiRuan Open License 1.0" and its SPDX identifier; the contact e-mail `czyweihua@vip.qq.com`; and the statement that removal requires written authorisation.
 
 2.3 The following constitute failure to retain the Brand Marks:
 
@@ -78,7 +78,7 @@ Upstream components included in the Software (Tauri, WebView2, the Rust crate ec
 | General taxpayer | RMB 800 |
 | Small-scale taxpayer | RMB 500 |
 
-"One authorised entity" means one independent legal person or other organisation; branches of the same entity are treated as one entity, while its parent, subsidiaries, sister companies and other affiliated legal persons are charged separately. The taxpayer category is determined by the entity's valid tax registration status at signing. A term of two years or more may enjoy a discount; quotation and settlement are governed by the signed authorisation letter. Enquiries: 18826425029@qq.com.
+"One authorised entity" means one independent legal person or other organisation; branches of the same entity are treated as one entity, while its parent, subsidiaries, sister companies and other affiliated legal persons are charged separately. The taxpayer category is determined by the entity's valid tax registration status at signing. A term of two years or more may enjoy a discount; quotation and settlement are governed by the signed authorisation letter. Enquiries: czyweihua@vip.qq.com.
 
 ## Article 3 — Grant
 
@@ -155,4 +155,4 @@ The complete list is governed by `src-tauri/Cargo.lock` and each dependency's ow
 
 Copyright holder: Guangdong SiRuan Information Technology Co., Ltd.
 Source repository: https://gitcode.com/chen-weihua/oa-desktop
-Contact: 18826425029@qq.com
+Contact: czyweihua@vip.qq.com
