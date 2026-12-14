@@ -20,9 +20,9 @@ DDSOFT 办公是一套企业级「OA + 工作流 + 业务中台」产品族，�
 
 | 仓库                  | 定位                                                                                  | 技术栈                                                             | 代码托管                                                                                                                                                               |
 | ------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **ddsoft-oa-desktop**（本仓库） | Windows 桌面客户端（可自行打包多平台，请看使用手册）：浏览器式多标签、页签右键菜单、主页下拉（后退 / 前进 / 刷新 / 清理全部缓存）、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2                                       | [GitHub](https://github.com/llm52283/ddsoft-oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop)    |
-| **ddsoft-oa-web**     | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理                                                   | Vue 3 + Vite + TypeScript + Naive UI                            | [GitHub](https://github.com/llm52283/ddsoft-oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web)                |
-| **ddsoft-oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层                               | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/ddsoft-oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service)    |
+| **ddsoft-oa-desktop**（本仓库） | Windows 桌面客户端（可自行打包多平台，请看使用手册）：浏览器式多标签、页签右键菜单、主页下拉（后退 / 前进 / 刷新 / 清理全部缓存）、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2                                       | [GitHub](https://github.com/weihua5111/OA-System-ddsoft-oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop)    |
+| **ddsoft-oa-web**     | OA 前端管理后台：工作台、日程管理、即时通讯、流程审批、系统管理                                                   | Vue 3 + Vite + TypeScript + Naive UI                            | [GitHub](https://github.com/weihua5111/OA-System-ddsoft-oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web)                |
+| **ddsoft-oa-service** | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层                               | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/weihua5111/OA-System-ddsoft-oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service)    |
 | **ddsoft-oa-electron**| 专门版桌面客户端（Electron）：多标签浏览器外壳、免登录内嵌后台、消息中心                                            | Electron 45 + Vue 3 + TypeScript + Vite 8                       | [GitHub](https://github.com/llm52283/ddsoft-oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) |
 | **ddsoft-oa-office**  | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx`   | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0）                        | [GitHub](https://github.com/llm52283/ddsoft-oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office)                                                             |
 
@@ -38,7 +38,7 @@ oa-web（前端后台）── iframe ──▶ oa-office / mini-office（文档
 oa-desktop / oa-electron（桌面外壳）── 加载 ──▶ oa-web 页面（http://oa.weiteam.cn:9527）
 ```
 
-> 以上仓库在 GitHub 上为私有库，GitCode 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
+> 以上仓库在 GitHub 上为公开库，GitCode 上有对应镜像；若打开提示 404，说明该仓尚未在 GitHub 建立，请联系维护者。
 
 ## 在线试用
 
@@ -350,7 +350,7 @@ Windows 会缓存旧图标，换完执行 `ie4uinit.exe -show` 刷新；仍不�
 
 本仓是 OA 办公的桌面客户端（Tauri 2 外壳），适用**本仓自带**的 **《思软开放许可协议 1.0（桌面客户端版）》**（`SPDX-License-Identifier: LicenseRef-SiRuan-Open-1.0`）。该协议的授权范围以 MIT 许可证为蓝本，附加一项品牌标识保留条件，整合为一份综合许可：**只要保留左上角「主页」下拉菜单中的「技术支持」入口及其弹窗，即可自由使用、修改、分发与商业利用，无需付费、无需登记、无需另行取得书面许可。**
 
-本协议整体**不是 MIT 许可证**，SPDX 标识为 `LicenseRef-SiRuan-Open-1.0`，不得标注为 MIT 或任何 OSI 认证许可。许可文本随本仓发布：[`LICENSE`](./LICENSE)、[`LICENSE.en.md`](./LICENSE.en.md)、[`COMMERCIAL.md`](./COMMERCIAL.md)、[`TRADEMARK.md`](./TRADEMARK.md)、[`EULA.md`](./EULA.md)（已废止，仅兼容旧链接）。
+本协议整体**不是 MIT 许可证**，SPDX 标识为 `LicenseRef-SiRuan-Open-1.0`，不得标注为 MIT 或任何 OSI 认证许可。许可文本随本仓发布：[`LICENSE`](./LICENSE)、[`LICENSE.en.md`](./LICENSE.en.md)、[`COMMERCIAL.md`](./COMMERCIAL.md)、[`TRADEMARK.md`](./TRADEMARK.md)。
 
 ### 一、免费范围：保留标识即可任意使用
 
